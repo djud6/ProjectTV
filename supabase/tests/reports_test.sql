@@ -93,5 +93,9 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','a5000000-0000-4000-8000-000000000004',true);
 select ok(not public.is_suspended(auth.uid()),'expired suspension no longer applies');
 select lives_ok($insert into public.a5_fixture(id,author_id,show_id) values('a5000000-0000-4000-8000-000000000022',auth.uid(),'a5000000-0000-4000-8000-000000000010')$,'posting allowed after suspension expires');
+select ok(
+  (select count(*) from pg_policies where schemaname='public' and tablename='comments'
+   and policyname in ('moderation_hides','moderation_suspension','moderation_suspension_update')) = 3,
+  'comments are registered with reporter-hide, block and suspension policies');
 select * from finish();
 rollback;
