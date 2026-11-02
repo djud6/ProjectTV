@@ -3,7 +3,7 @@ import { reportTargetTypes } from "./targets";
 
 export const reportInput = z.object({
   targetType: z.enum(reportTargetTypes),
-  targetId: z.string().min(1).max(100),
+  targetId: z.string().uuid(),
   kind: z.enum(["spoiler", "abuse", "spam", "other"]),
   note: z.string().trim().max(1000).optional(),
 });

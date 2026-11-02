@@ -78,16 +78,18 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 
 ## A5. Reports, moderation, blocking
 
-- [ ] `reports` table, `reportContent` action, `<ReportButton>` (contract §5) ⇢ B. Interface and
-      component done; table + backend remain.
+- [x] `reports` table, `reportContent` action, `<ReportButton>` (contract §5) ⇢ B. Interface and
+      component and backend implemented; SQL verification pending Docker.
 - [x] `src/features/moderation/targets.ts` registry with `comment` and `profile` ⇢ B
-- [ ] Moderation console `/mod`: queue by age/severity, preview with boundary, actions (hide,
+- [x] Moderation console `/mod`: queue by age/severity, preview with boundary, actions (hide,
       remove, restore, reclassify boundary, warn/suspend user), resolution notes; every action writes
       `audit_events`
-- [ ] Appeals: the author of removed content can request review once (simple form → queue)
-- [ ] Block/unblock UI and action; blocked users' content is hidden both ways in A's surfaces
-- [ ] Suspended users can't post (RLS or insert check)
+- [x] Appeals: the author of removed content can request review once (simple form → queue)
+- [x] Block/unblock UI and action; blocked users' content is hidden both ways in A's surfaces
+- [x] Suspended users can't post (RLS or insert check)
 - **Accept:** PRD tests 7 and 10; a "report spoiler" hides the item for the reporter immediately.
+
+A5 integration: A3/B must call `public.register_moderation_target` after their content tables exist; see contract 5. pgTAP is written but unrun without Docker. Removed-content pages can mount `AppealForm`. Cross-workstream contract changes require the other developer's review.
 
 ## A6. Search & previews
 

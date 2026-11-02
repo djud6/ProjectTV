@@ -31,3 +31,5 @@ a decision, strike it through and add the new one; don't delete history.
 - [ ] Email provider for reminders (or in-app only for the beta).
 - [ ] Ownership/equity/IP assignment between the founders, documented before outside users join.
 - [ ] Trademark/domain check on "SceneTalk".
+
+- 2026-11-01 (A5): 10 reports/hour per reporter, 3 distinct open spoiler reports quarantine published content. Persistent per-reporter hides and restrictive content policies prevent author-policy bypasses. Migration-only target registration installs hide/block and suspended INSERT policies; A3/B integrate when their tables land. Moderator-only RPC previews may bypass SceneLock for review. Warnings are audited; delivery awaits notifications. DB verification pending Docker and shared-contract review pending the other developer.

@@ -12,6 +12,23 @@ What's needed, why, and what you're blocked on (if anything).
 ```
 
 ## Open
+### [open] A?A3/B A5 report hides, suspension and registry integration (2026-11-01)
+A5 migration `20261101170000_a_reports.sql` provides the real report backend and moderation RPCs.
+After your table/base policies exist, call (from a migration):
+`select public.register_moderation_target('comment', 'comments', 'author_id');`
+Use each B target's registry type/table/author column instead. This installs restrictive reporter-hide,
+bidirectional block SELECT checks and suspended-user INSERT/UPDATE checks. Base SceneLock RLS remains required.
+For policies written manually, AND `not public.hidden_for_viewer('target_type', id)` into the entire
+non-moderator SELECT expression (including author reads); INSERT must AND
+`not public.is_suspended(auth.uid())`. Realtime/background publication paths must also reject
+suspended users and respect hides/blocks rather than relying only on insert policies.
+Keep the TS `targets.ts` registry in sync with DB registration. B registers its own tables; A5 does
+not create or alter B's tables. A3 comments are absent here, so its policies require integration on merge.
+A3: mount `<AppealForm targetType="comment" targetId={id} />` for authors of removed comments, and
+`<BlockButton userId={authorId} />` on appropriate user controls (Server Component).
+`/mod` includes appeals; warn/suspend reasons are audited. Outcome delivery awaits B's notify helper.
+Please cross-review contract 4/5 changes and run `supabase/tests/reports_test.sql` with Docker;
+they are unrun here. `track("report_created")` is wired, using the existing analytics no-op until A7.
 
 ### [open] A→B Comments and a first-cut screener are in; reuse them for B's content (2026-11-01)
 On `a/comments`: `public.comments` (contract §1, boundary computed by trigger) and
@@ -35,13 +52,13 @@ These are ready, so B shouldn't need to stub them:
 - **Seed data** with fixed IDs and 4 test users: docs/architecture.md#seed-data.
 - **Progress** (contract §3): `setProgress` + `<ProgressPrompt>` for the "room ended" state in B2.
 - **Reports** (contract §5): `<ReportButton targetType="chat_message" ...>` and the targets registry.
-  The backend returns `not_implemented` until A5, but the API won't change. Add B's entries to
+  A5 implements the backend without changing the API. Add B's entries to
   `src/features/moderation/targets.ts` when each table exists.
 - **Analytics** (contract §9): `track()` is a typed no-op; instrument B's events now.
 - **SceneLock** (contract §2) and `is_blocked_between` (contract §4).
 
 Still pending from A: generated `src/types/database.ts` (needs Docker; the A machine has none right
-now), auth/sign-in (A1), the `reports` backend (A5), the `analytics_events` table (A7) and A4
+now), auth/sign-in (A1), the `analytics_events` table (A7) and A4
 screening. Until A4, B's content tables default to the episode boundary, as workstream-b.md says.
 
 ### [open] A→B Please land B0 (UI kit + app shell) first (2026-11-01)
