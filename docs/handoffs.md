@@ -13,6 +13,14 @@ What's needed, why, and what you're blocked on (if anything).
 
 ## Open
 
+### [open] A→B `episodes.title` is no longer readable from app code (2026-11-01)
+Migration `20261101140000_a_episode_title_gate.sql` (on `a/show-page`) revokes `title` on
+`public.episodes` from `anon`/`authenticated`, because any client could read spoiler titles with the
+anon key. Any query that selects `title` or `*` from episodes (including embeds like
+`episodes(*)`) will now fail with 42501. List columns explicitly and use `display_code` in UI and
+metadata. If you really need a title, call `rpc("visible_episode_titles", { p_show_id })`, which
+returns only titles the viewer has reached. Please check B1 event pages against this.
+
 ### [open] A→B What B can build against today (2026-11-01)
 These are ready, so B shouldn't need to stub them:
 - **Seed data** with fixed IDs and 4 test users: docs/architecture.md#seed-data.

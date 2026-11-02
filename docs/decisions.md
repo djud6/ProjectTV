@@ -16,6 +16,7 @@ a decision, strike it through and add the new one; don't delete history.
 | 2026-10-28 | Proposed: **episode-level progress is the default UX**, and timestamps are optional per post/room. Full timestamp precision only for curated editions. | Answers the PRD's open question pragmatically. Founder to confirm. |
 | 2026-10-28 | Creators are approved manually during the beta (admin sets role) | Recommended in the PRD. |
 | 2026-10-28 | Planning dates are aspirational; scope is cut before safety | Founder guidance. |
+| 2026-11-01 | Episode titles are gated in the database: `episodes.title` is not granted to `anon`/`authenticated`, and `visible_episode_titles(show)` returns titles up to and including the viewer's current episode (A) | The catalog is world-readable, so "the API layer decides" let any client fetch every title with the anon key. The current episode's title counts as seen. |
 
 ## Open questions (founder / team)
 
