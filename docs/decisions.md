@@ -19,6 +19,10 @@ a decision, strike it through and add the new one; don't delete history.
 | 2026-11-01 | B: B0 uses native controls and modal dialog, persistent mobile navigation, and OS light/dark tokens without new dependencies. Time storage requires an explicit offset and display requires an explicit viewer zone. | Native keyboard/focus behavior and unambiguous DST instants; avoid server-local time assumptions. |
 | 2026-11-01 | B: notification contract stub accepts typed kinds, ID-only payloads and A's SpoilerBoundary; performs no delivery until B5. | A can wire calls now without introducing an unchecked content delivery path. |
 
+| 2026-11-01 | B: Events use contract `status` for moderation and `event_status` for scheduled/live/ended/cancelled. Episode boundaries are assigned by an insert trigger; episode changes are disallowed. | Lifecycle changes must not publish quarantined content; clients cannot lower the provisional whole-episode boundary. |
+| 2026-11-01 | B: Private events are readable by host/moderators, or SceneLock-safe unblocked RSVP members. Authenticated invite holders use `event_by_invite`; tokens are excluded from ordinary column grants and only hosts can retrieve them. `rsvp_event` checks token/membership, publication, SceneLock and two-way blocking under a row lock. | No private discovery or token enumeration; invite access never bypasses progress or blocks. RSVP membership persists after following an invite; capacity is serialized. RSVP is not attendance. |
+| 2026-11-01 | B: Until A4, events insert as published at their episode's whole-episode boundary. Rewatch events have a warning and are excluded from the public calendar. | Implements the provisional B1 contract without advancing user progress or mixing rewatches into protected feeds. |
+
 ## Open questions (founder / team)
 
 - [ ] Who is assigned to Workstream A and who to B? (Fill in the top of each workstream doc.)

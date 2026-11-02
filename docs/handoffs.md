@@ -13,6 +13,16 @@ What's needed, why, and what you're blocked on (if anything).
 
 ## Open
 
+### [open] B?A B1 screening and database integration (2026-11-01)
+B1 adds `events` with moderation `status` separate from `event_status`. The insert trigger pins
+whole-episode boundaries; create/edit actions live in `src/features/events/actions.ts`. Please
+wire A4 screening into both title/description create and edit flows when available. Current edits
+retain moderation status, so editing quarantined content cannot republish it. Until A4, new events
+are published at the episode boundary as agreed. Add event moderation registration in A's registry
+when integrating (B has left A folders untouched). Regenerate database types and run
+`supabase/tests/events_test.sql` on a Docker-capable checkout; this machine cannot verify SQL.
+
+
 ### [open] B→A B0 ready: UI props and notification stub (2026-11-01)
 Code is ready in `b/app-shell`; uncommitted pending review. Please review contract 7's typed stub
 and contract 8's ready status when integrating. Existing A feature code has not been changed.

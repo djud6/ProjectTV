@@ -26,21 +26,25 @@ or a stub until then. Each task is done when its acceptance check passes and has
 
 ## B1. Events & RSVP
 
-- [ ] `events` table per contract §1, plus host_id, episode_id, title, description, starts_at
+- [x] `events` table per contract §1, plus host_id, episode_id, title, description, starts_at
       (UTC), host time zone, visibility (`public`/`private`), capacity, spoiler mode
       (`first_watch`/`rewatch`), `invite_token`, status (`scheduled`/`live`/`ended`/`cancelled`)
-- [ ] Only `creator`/`moderator`/`admin` can create **public** events; anyone can create private ones
+- [x] Only `creator`/`moderator`/`admin` can create **public** events; anyone can create private ones
       (contract §6)
-- [ ] Create/edit/cancel/reschedule; cancelled events stay visible as cancelled
-- [ ] Private events reachable only via the invite link **and** still subject to SceneLock and
+- [x] Create/edit/cancel/reschedule; cancelled events stay visible as cancelled
+- [x] Private events reachable only via the invite link **and** still subject to SceneLock and
       blocking (PRD test 6)
-- [ ] `rsvps` table; RSVP / un-RSVP; RSVP ≠ attendance
-- [ ] Events calendar `/events`: upcoming public events filtered by SceneLock, by show, in the
+- [x] `rsvps` table; RSVP / un-RSVP; RSVP ≠ attendance
+- [x] Events calendar `/events`: upcoming public events filtered by SceneLock, by show, in the
       viewer's time zone
-- [ ] Event titles/descriptions are host-written content, so they go through A's screening when it
+- [x] Event titles/descriptions are host-written content, so they go through A's screening when it
       exists ⇠ A4. Until then events default to the episode's boundary.
-- [ ] `rewatch` rooms are shown with a clear warning and excluded from protected feeds
+- [x] `rewatch` rooms are shown with a clear warning and excluded from protected feeds
 - **Accept:** a host schedules, shares a link, and an invitee RSVPs from a phone browser.
+
+B1 validation: `npm run check` covers schemas and pure helpers. The pgTAP suite in
+`supabase/tests/events_test.sql` is written but **unrun: Docker is unavailable**.
+Phone-browser acceptance and live database integration remain unverified.
 
 ## B2. Rooms & live chat
 

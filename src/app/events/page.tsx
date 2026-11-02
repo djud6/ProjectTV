@@ -1,0 +1,24 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { Card, EmptyState, Select, Button } from "@/components/ui";
+import { eventColumns, type EventRecord } from "@/features/events/data";
+import { EventTime } from "@/features/events/EventTime";
+import { eventId } from "@/features/events/schema";
+export const metadata = { title: "Events | SceneTalk" };
+export default async function Events({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+ const { show } = await searchParams; const db = await createClient();
+ await db.auth.getUser();
+ let query = db.from("events").select(eventColumns).eq("visibility", "public")
+  .eq("status", "published").eq("spoiler_mode", "first_watch")
+  .gte("starts_at", new Date().toISOString()).order("starts_at").limit(100);
+ if (eventId.safeParse(show).success) query = query.eq("show_id", show!);
+ const [{ data, error }, { data: shows }] = await Promise.all([query, db.from("shows").select("id,title").order("title")]);
+ if (error) throw new Error("Unable to load events.");
+ const events = (data ?? []) as unknown as EventRecord[];
+ return <section className="grid gap-5"><h1 className="text-2xl font-bold">Upcoming events</h1>
+ <Link href="/events/new">Schedule an event</Link>
+ <form className="flex flex-wrap items-end gap-3"><Select label="Show" name="show" defaultValue={show ?? ""}><option value="">All shows</option>{shows?.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}</Select><Button type="submit">Filter</Button></form>
+ <p>Only first-watch public events within your confirmed progress appear here.</p>
+ {events.length ? events.map(event => <Card key={event.id}><Link href={`/events/${event.id}`}>{event.title}</Link><p><EventTime value={event.starts_at}/></p><p>{event.event_status}</p></Card>) : <EmptyState title="No upcoming events" description="Events appear when they are within your confirmed viewing progress."/>}
+ </section>;
+}
