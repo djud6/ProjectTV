@@ -104,8 +104,29 @@ Email (magic link or password) plus one social provider. Middleware refreshes th
 
 ## Environments
 
-- **Local:** `npm run db:start` (Docker). Seed data in `supabase/seed.sql` (Workstream A creates it).
+- **Local:** `npm run db:start` (Docker). Seed data in `supabase/seed.sql`; see below.
 - **Staging/prod:** two Supabase projects + Vercel preview/prod. Migrations are applied with
   `supabase db push` from `main` only.
 - Secrets live only in `.env.local` / Vercel env. The service-role key is never exposed to the
   browser.
+
+## Seed data
+
+`supabase/seed.sql` loads on `npm run db:reset`. It is fictional, and its IDs are fixed so tests and
+fixtures in either workstream can reference them. Add rows rather than changing these.
+
+| What | ID | Notes |
+|---|---|---|
+| Show *Villa Confidential* (`villa-confidential`) | `5e000000-0000-0000-0000-000000000001` | |
+| Edition Broadcast (default) / Streamer cut | `ed000000-…-000000000001` / `…002` | |
+| Season 1 / Season 2 | `5ea00000-…-000000000001` / `…002` | |
+| Episodes, `episode_order` 1–10 | `e9000000-…-00000000000N` (N = order in hex, so 10 is `…00a`) | S1E1–S1E5, S1 Reunion (special, order 6), S2E1–S2E4. Titles of orders 4, 5 and 6 are spoilers on purpose. |
+
+Test users, all with password `password123`:
+
+| Email | Username | ID | Progress |
+|---|---|---|---|
+| `mid@scenetalk.test` | `mid_viewer` | `a0000000-…-000000000001` | S1E3 at 23:10 (order 3, 1390 s), Broadcast |
+| `fresh@scenetalk.test` | `fresh_viewer` | `a0000000-…-000000000002` | not started (no row) |
+| `finished@scenetalk.test` | `finished_viewer` | `a0000000-…-000000000003` | finished order 10, Broadcast |
+| `mod@scenetalk.test` | `moderator` | `a0000000-…-000000000004` | role `moderator`, not started |
