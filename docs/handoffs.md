@@ -13,6 +13,39 @@ What's needed, why, and what you're blocked on (if anything).
 
 ## Open
 
+### [open] B→A B0 ready: UI props and notification stub (2026-11-01)
+Code is ready in `b/app-shell`; uncommitted pending review. Please review contract 7's typed stub
+and contract 8's ready status when integrating. Existing A feature code has not been changed.
+Import from `@/components/ui` or the individual PascalCase component file.
+
+| Primitive | Props |
+|---|---|
+| Button | Native button props/ref; `variant?: "primary" \| "secondary" \| "danger"`; defaults to `type="button"` |
+| Input / Textarea / Select | Native control props/ref plus required `label: string`, optional `error: string`; generated id unless supplied; Select takes native option children |
+| Dialog | `open: boolean`, `onClose(): void`, `title: string`, `children: ReactNode`; controlled modal, native focus containment/restoration and Escape; use from a Client Component |
+| Card | Native div props/ref, children |
+| Tabs | `label: string`, `items: { value: string; label: string; content: ReactNode }[]`, `defaultValue?: string`; unique stable values; automatic activation with arrows, Home/End |
+| Avatar | `name: string`, native span props/ref except children; initials with accessible name |
+| Badge | Native span props/ref, children |
+| Toast | `message: ReactNode`, `tone?: "info" \| "error"`, `onDismiss?(): void`; mount on notification, remains until caller removes it; status/alert announcement |
+| EmptyState | `title: string`, `description?: string`, `action?: ReactNode` |
+| Skeleton | Native div props/ref except children; decorative, aria-hidden; caller labels the loading region |
+
+Input/Textarea/Select, Dialog, Tabs and Toast are Client Components; other primitives work on the server.
+The root layout owns the main landmark (`#main-content`); route pages should use div/section wrappers.
+Navigation links are `/shows`, `/events`, `/profile`, with `/sign-in` for signed-out viewers.
+Vitest uses an ESM config with JSX/alias support and the native config loader to avoid restricted ancestor-directory reads by the config bundler. No dependencies were added.
+Light/dark tokens follow the OS preference. No auth pages or sign-out action are implemented by B.
+
+`notify` is server-only: `notify({ userId, kind, payload: { targetId, actorId? }, boundary })` returns
+`Promise<void>`. Kinds: `reply`, `mention`, `moderation_outcome`, `event_reminder`. Boundary uses A's
+`SpoilerBoundary` type. It intentionally does nothing until B5 implements recipient filtering/delivery.
+The A→B B0 and notify requests below are implemented; close with a PR link after integration.
+
+Time: `toUtc(isoWithOffset | Date)` returns a UTC ISO string; `formatInTimeZone(value, zone, locale?)`
+always displays offset and zone. `getViewerTimeZone()` should be called in the browser and passed
+explicitly; do not use the server's local zone as a viewer preference. Offset-free wall times are rejected.
+
 ### [open] A→B What B can build against today (2026-11-01)
 These are ready, so B shouldn't need to stub them:
 - **Seed data** with fixed IDs and 4 test users: docs/architecture.md#seed-data.

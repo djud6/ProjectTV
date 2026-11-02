@@ -17,12 +17,12 @@ or a stub until then. Each task is done when its acceptance check passes and has
 
 ## B0. App shell & UI kit (start here; A benefits too)
 
-- [ ] Root layout: header with logo, nav (Shows, Events, Profile), auth-aware menu, mobile nav;
+- [x] Root layout: header with logo, nav (Shows, Events, Profile), auth-aware menu, mobile nav;
       light/dark tokens in `globals.css`
-- [ ] `src/components/ui`: Button, Input, Textarea, Select, Dialog, Card, Tabs, Avatar, Badge, Toast,
+- [x] `src/components/ui`: Button, Input, Textarea, Select, Dialog, Card, Tabs, Avatar, Badge, Toast,
       EmptyState, Skeleton. Accessible (labels, focus rings, keyboard).
-- [ ] Time-zone helpers: store UTC, render in the viewer's zone, show the zone explicitly
-- [ ] "Unofficial fan community" footer label (no implied show affiliation)
+- [x] Time-zone helpers: store UTC, render in the viewer's zone, show the zone explicitly
+- [x] "Unofficial fan community" footer label (no implied show affiliation)
 
 ## B1. Events & RSVP
 

@@ -16,6 +16,8 @@ a decision, strike it through and add the new one; don't delete history.
 | 2026-10-28 | Proposed: **episode-level progress is the default UX**, and timestamps are optional per post/room. Full timestamp precision only for curated editions. | Answers the PRD's open question pragmatically. Founder to confirm. |
 | 2026-10-28 | Creators are approved manually during the beta (admin sets role) | Recommended in the PRD. |
 | 2026-10-28 | Planning dates are aspirational; scope is cut before safety | Founder guidance. |
+| 2026-11-01 | B: B0 uses native controls and modal dialog, persistent mobile navigation, and OS light/dark tokens without new dependencies. Time storage requires an explicit offset and display requires an explicit viewer zone. | Native keyboard/focus behavior and unambiguous DST instants; avoid server-local time assumptions. |
+| 2026-11-01 | B: notification contract stub accepts typed kinds, ID-only payloads and A's SpoilerBoundary; performs no delivery until B5. | A can wire calls now without introducing an unchecked content delivery path. |
 
 ## Open questions (founder / team)
 
