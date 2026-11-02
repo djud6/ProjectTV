@@ -22,7 +22,12 @@ async function loadShow(slug: string) {
 // Show-level metadata only: never episode titles or progress-dependent text.
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { show } = await loadShow((await params).slug);
-  return show ? { title: `${show.title} · SceneTalk` } : { title: "Show not found · SceneTalk" };
+  if (!show) return { title: "Show not found · SceneTalk" };
+  // Show-level description only; it is catalog text, not progress-dependent.
+  return {
+    title: `${show.title} · SceneTalk`,
+    openGraph: { title: show.title, description: show.description ?? "Spoiler-safe discussion on SceneTalk." },
+  };
 }
 
 export default async function ShowPage({ params }: Params) {

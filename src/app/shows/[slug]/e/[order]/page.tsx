@@ -29,7 +29,9 @@ async function loadEpisode(slug: string, orderRaw: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, order } = await params;
   const found = await loadEpisode(slug, order);
-  return { title: found ? `${found.show.title} ${found.episode.display_code} discussion · SceneTalk` : "SceneTalk" };
+  if (!found) return { title: "SceneTalk" };
+  const title = `${found.show.title} ${found.episode.display_code} discussion · SceneTalk`;
+  return { title, openGraph: { title, description: "Spoiler-safe episode discussion on SceneTalk." } };
 }
 
 export default async function EpisodeDiscussionPage({ params, searchParams }: Props) {
@@ -142,7 +144,7 @@ function CommentItem({
 }) {
   const own = viewerId !== null && node.author_id === viewerId;
   return (
-    <li className="space-y-2 rounded-lg border p-3">
+    <li id={`c-${node.id}`} className="space-y-2 rounded-lg border p-3">
       <div className="flex flex-wrap items-baseline gap-2 text-sm">
         <span className="font-medium">{node.author?.username ?? "deleted user"}</span>
         {node.scene_seconds !== null && <span className="font-mono opacity-70">at {formatTimestamp(node.scene_seconds)}</span>}

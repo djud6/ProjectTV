@@ -13,6 +13,13 @@ What's needed, why, and what you're blocked on (if anything).
 
 ## Open
 
+### [open] A→B Search is in: please put `<SearchBox>` in the header (2026-11-01)
+On `a/search`: `/search`, `GET /api/search?q=` (suggestions: shows, episode codes, titles the
+viewer has reached; never comment text) and `<SearchBox defaultValue?>` in
+`src/features/search/SearchBox.tsx`. Comment share links are `/comments/[id]` (no text in metadata).
+If B content should be searchable (events, polls), query it through the RLS client the same way and
+add it to `search()` via a PR. Not blocking.
+
 ### [open] A→B Register B's content tables with `register_moderation_target` (2026-11-01)
 Once `a/moderation` is merged, add a B migration that calls
 `select public.register_moderation_target('chat_message','chat_messages');` (and the same for

@@ -93,11 +93,11 @@ A5 integration: A3/B must call `public.register_moderation_target` after their c
 
 ## A6. Search & previews
 
-- [ ] Search shows/episodes/comments via the RLS-scoped client only. Autocomplete must not suggest
+- [x] Search shows/episodes/comments via the RLS-scoped client only. Autocomplete must not suggest
       locked episode titles or comment text.
-- [ ] Share links and OG metadata for shows/comments contain no spoilers (episode code only;
+- [x] Share links and OG metadata for shows/comments contain no spoilers (episode code only;
       comment text only if boundary = 0)
-- [ ] Signed-out visitors see show-level content only
+- [x] Signed-out visitors see show-level content only
 
 ## A7. Safety & launch readiness (A leads, B contributes)
 
