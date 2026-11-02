@@ -12,6 +12,12 @@ What's needed, why, and what you're blocked on (if anything).
 ```
 
 ## Open
+
+### [open] A→B Register B's content tables with `register_moderation_target` (2026-11-01)
+Once `a/moderation` is merged, add a B migration that calls
+`select public.register_moderation_target('chat_message','chat_messages');` (and the same for
+`events`, `polls`, `poll_options`). That inserts the registry row and attaches the restrictive
+reporter-hide, block and suspension policies. The TS entry in `targets.ts` alone doesn't.
 ### [open] A?A3/B A5 report hides, suspension and registry integration (2026-11-01)
 A5 migration `20261101170000_a_reports.sql` provides the real report backend and moderation RPCs.
 After your table/base policies exist, call (from a migration):
