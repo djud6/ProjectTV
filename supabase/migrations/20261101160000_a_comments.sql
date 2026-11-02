@@ -64,11 +64,12 @@ begin
   else
     if new.episode_id is distinct from old.episode_id
        or new.parent_id is distinct from old.parent_id
-       or new.author_id is distinct from old.author_id then
+       -- author_id may only go to null: that is the profiles FK anonymising a deleted user.
+       or (new.author_id is distinct from old.author_id and new.author_id is not null) then
       raise exception 'comment placement is immutable' using errcode = '22023';
     end if;
     -- Otherwise editing would re-pend and re-screen a comment a moderator removed. Appeals go via A5.
-    if old.status = 'removed' and not v_privileged then
+    if old.status = 'removed' and not v_privileged and new.body is distinct from old.body then
       raise exception 'removed comments cannot be edited' using errcode = '42501';
     end if;
     if new.deleted_at is not null then
@@ -87,6 +88,16 @@ begin
   end if;
   -- Timestamps are only comparable within an edition; without one, gate the whole episode.
   if new.spoiler_edition_id is null then
+    new.spoiler_seconds := null;
+  end if;
+
+  -- A client-chosen boundary past the comment's own episode is whole-episode: the anchor's
+  -- seconds are on the comment's episode's timeline, not the later one's.
+  if not v_privileged and new.spoiler_episode > v_order and (
+    tg_op = 'INSERT'
+    or new.spoiler_episode is distinct from old.spoiler_episode
+    or new.spoiler_seconds is distinct from old.spoiler_seconds
+  ) then
     new.spoiler_seconds := null;
   end if;
 

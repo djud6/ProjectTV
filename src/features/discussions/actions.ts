@@ -39,9 +39,16 @@ async function screenAndSetStatus(commentId: string): Promise<"published" | "qua
     eps.map((e) => ({ order: e.episode_order, code: e.display_code, seasonId: e.season_id })),
   );
   const status = verdict.action === "publish" ? "published" : "quarantined";
-  // Only flip a row that is still pending, so a concurrent edit isn't published unscreened.
-  const { error } = await admin.from("comments").update({ status }).eq("id", c.id).eq("status", "pending");
-  if (error) return null;
+  // Only flip the exact version that was screened: an edit in between changes the body (and
+  // re-pends it), so it won't match and stays pending for its own screening pass.
+  const { data: updated, error } = await admin
+    .from("comments")
+    .update({ status })
+    .eq("id", c.id)
+    .eq("status", "pending")
+    .eq("body", c.body)
+    .select("id");
+  if (error || !updated?.length) return null;
   if (verdict.action === "hold") {
     await admin.from("audit_events").insert({
       actor_id: null,
@@ -80,7 +87,8 @@ export async function createComment(input: CreateCommentInput): Promise<CommentR
       scene_seconds: p.sceneSeconds,
       spoiler_edition_id: p.editionId,
       spoiler_episode: p.spoilersUpTo ?? 0,
-      spoiler_seconds: p.sceneSeconds,
+      // A raised boundary is whole-episode; the anchor's seconds belong to this episode only.
+      spoiler_seconds: p.spoilersUpTo ? null : p.sceneSeconds,
     })
     .select("id")
     .single();
