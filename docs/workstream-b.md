@@ -48,25 +48,30 @@ Phone-browser acceptance and live database integration remain unverified.
 
 ## B2. Rooms & live chat
 
-- [ ] Write a short design note in decisions.md first: room position model, Postgres Changes vs
+- [x] Write a short design note in decisions.md first: room position model, Postgres Changes vs
       Broadcast, reconnect behaviour, rate limits
-- [ ] `room_participants` (event_id, user_id, role `host`/`cohost`/`guest`, joined_at, left_at,
+- [x] `room_participants` (event_id, user_id, role `host`/`cohost`/`guest`, joined_at, left_at,
       muted_until, banned)
-- [ ] `chat_messages` per contract §1. Boundary = the room's current position when sent (first-watch
+- [x] `chat_messages` per contract §1. Boundary = the room's current position when sent (first-watch
       rooms) or the event boundary (rewatch rooms).
-- [ ] Host sets/advances the room position ("we're at 15:00 in E5"); participants opt in to the room
+- [x] Host sets/advances the room position ("we're at 15:00 in E5"); participants opt in to the room
       position while inside the room. Their saved show progress doesn't change (contract §3).
-- [ ] Join/leave, presence list (Presence carries ids only, never message content)
-- [ ] Realtime chat via Postgres Changes (RLS-filtered). History/reconnect via RLS-scoped query, so
+- [x] Join/leave, presence list (Presence carries ids only, never message content)
+- [x] Realtime chat via Postgres Changes (RLS-filtered). History/reconnect via RLS-scoped query, so
       no locked replay (PRD test 11).
-- [ ] Host controls: pause chat, mute, remove, ban (removed/banned can't rejoin, PRD test 8), close
+- [x] Host controls: pause chat, mute, remove, ban (removed/banned can't rejoin, PRD test 8), close
       room; each writes `audit_events`
-- [ ] Per-user chat rate limit; message length cap; `<ReportButton targetType="chat_message">` ⇠ A5
-- [ ] Graceful reconnect UI; "room ended" state then `<ProgressPrompt>` ⇠ A2
+- [x] Per-user chat rate limit; message length cap; `<ReportButton targetType="chat_message">` ⇠ A5
+- [x] Graceful reconnect UI; "room ended" state then `<ProgressPrompt>` ⇠ A2
 - [ ] Load test: script N simulated clients in one room (agree N with the founder), measure delivery
       latency and failures; record results in decisions.md
 - **Accept:** two+ clients exchange messages reliably; a participant behind the room position never
   receives later messages.
+
+B2 validation: `npm run check` covers server-input validation; SQL leak and control tests in
+`supabase/tests/rooms_test.sql` are written but **unrun: Docker is unavailable**. Database
+type generation, private Presence authorization, multi-client delivery/reconnect and browser
+acceptance remain unverified. Load testing awaits the founder's N.
 
 ## B3. Polls
 

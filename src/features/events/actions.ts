@@ -37,10 +37,9 @@ export async function editEvent(id: unknown, input: unknown) {
  refresh(key);
 }
 export async function cancelEvent(id: unknown) {
- const key = eventId.parse(id); const { db, user } = await session();
- const { error, data } = await db.from("events").update({ event_status: "cancelled" })
-  .eq("id", key).eq("host_id", user.id).select("id").single();
- if (error || !data) throw new Error("Unable to cancel event."); refresh(key);
+ const key = eventId.parse(id); const { db } = await session();
+ const { error } = await db.rpc("room_host_action", { p_event: key, p_action: "cancel" });
+ if (error) throw new Error("Unable to cancel event."); refresh(key);
 }
 export async function rescheduleEvent(input: unknown) {
  const p = rescheduleInput.parse(input); const { db, user } = await session();

@@ -27,6 +27,7 @@ export async function EventDetail({ id, token }: { id?: string; token?: string }
  <p className="whitespace-pre-wrap">{event.description}</p><EventTime value={event.starts_at}/>
  <p>Host time zone: {event.host_time_zone}. Capacity: {event.capacity ?? "unlimited"}.</p>
  <p>RSVP reserves a place; it does not record attendance or advance viewing progress.</p>
+ <Link href={`/events/${event.id}/room`}>Open room</Link>
  {host && <Link href={`/events/${event.id}/edit`}>Edit or reschedule</Link>}
  {host && invite && <p>Share invite: <Link href={`/events/invite/${invite}`}>/events/invite/{invite}</Link></p>}
  <EventControls id={event.id} token={token} host={host} attending={!!attending} cancelled={!["scheduled","live"].includes(event.event_status)}/>

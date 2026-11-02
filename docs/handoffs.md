@@ -13,6 +13,24 @@ What's needed, why, and what you're blocked on (if anything).
 
 ## Open
 
+### [open] B to A B2 integration and database validation (2026-11-01)
+B2 adds room state on events, room_participants, chat_messages, RLS helpers, audited host RPCs
+and private id-only Presence policies in `20261101150000_b_rooms.sql`. Please run this migration
+plus `supabase/tests/rooms_test.sql` and the updated `events_test.sql` on Docker, then regenerate
+`src/types/database.ts`; neither SQL nor live Realtime authorization is verified here.
+The event cancellation test/action now uses the audited room RPC; direct event_status UPDATE is
+revoked. Chat/event/room moderation entries are registered in A's `targets.ts` under contract 5.
+Existing ReportButton, ProgressPrompt and analytics APIs are used; report backend and analytics
+storage still depend on A5/A7. Please wire A4 chat screening into the DB send path before enabling
+screened chat (the current B2 trigger publishes at the authoritative room boundary).
+Room acceptance is an additional restriction, never an override of saved SceneLock progress.
+B1's provisional whole-event boundary still gates entry, so first-watch viewers with incomplete
+saved progress cannot enter that episode's event. Any future temporary room-progress override
+needs an agreed A/B contract and SceneLock review; B2 does not modify A's core function.
+
+
+
+
 ### [open] B?A B1 screening and database integration (2026-11-01)
 B1 adds `events` with moderation `status` separate from `event_status`. The insert trigger pins
 whole-episode boundaries; create/edit actions live in `src/features/events/actions.ts`. Please

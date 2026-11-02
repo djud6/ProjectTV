@@ -55,7 +55,7 @@ select is((select count(*) from public.event_by_invite('b2000000-0000-0000-0000-
 
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000004',true);
 select lives_ok($$insert into public.events(host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status) values(auth.uid(),auth.uid(),'e9000000-0000-0000-0000-000000000001','Moderator public',now(),'UTC','public','published')$$,'moderator can create public events');
-select lives_ok($$update public.events set event_status='cancelled' where id='b1000000-0000-0000-0000-000000000001'$$,'host can cancel event');
+select lives_ok($$select public.room_host_action('b1000000-0000-0000-0000-000000000001','cancel')$$,'host can cancel event through audited RPC');
 select is((select event_status from public.events where id='b1000000-0000-0000-0000-000000000001'),'cancelled','cancelled event remains visible');
 reset role;
 update public.profiles set role='creator' where id='a0000000-0000-0000-0000-000000000003';

@@ -23,6 +23,24 @@ a decision, strike it through and add the new one; don't delete history.
 | 2026-11-01 | B: Private events are readable by host/moderators, or SceneLock-safe unblocked RSVP members. Authenticated invite holders use `event_by_invite`; tokens are excluded from ordinary column grants and only hosts can retrieve them. `rsvp_event` checks token/membership, publication, SceneLock and two-way blocking under a row lock. | No private discovery or token enumeration; invite access never bypasses progress or blocks. RSVP membership persists after following an invite; capacity is serialized. RSVP is not attendance. |
 | 2026-11-01 | B: Until A4, events insert as published at their episode's whole-episode boundary. Rewatch events have a warning and are excluded from the public calendar. | Implements the provisional B1 contract without advancing user progress or mixing rewatches into protected feeds. |
 
+### B2 room design (2026-11-01, Workstream B)
+Room position lives on events (edition, episode and seconds), starts at the event episode at 00:00,
+and advances monotonically through a host RPC. Each participant explicitly accepts the current
+position on join or with an opt-in button; accepting never updates viewer_progress. Chat reads
+require both ordinary SceneLock visibility and the participant's accepted room position. This
+conservative beta model does not unlock content beyond saved progress; users can explicitly use
+A's progress flow when needed. Rewatch messages retain the whole event boundary.
+
+Use Postgres Changes for chat INSERT notifications, with database RLS filtering; never Broadcast
+message bodies. Presence carries user ids only and is advisory, never an authorization source.
+On subscribe/reconnect and periodically, replace history with an RLS-scoped bounded query; no
+cached replay across reconnects, and clear history while disconnected. Refresh membership and
+lifecycle too, so removals, blocks and moderation invalidate previously displayed messages.
+DB limits: 1 to 2000 characters after trimming, at least one second between a user's messages and
+at most 20 per rolling minute across rooms, serialized by a per-user advisory transaction lock.
+Host and message writes lock the event before participant rows to serialize pause/close/removal
+against sends. Load testing awaits the founder's concurrency N.
+
 ## Open questions (founder / team)
 
 - [ ] Who is assigned to Workstream A and who to B? (Fill in the top of each workstream doc.)

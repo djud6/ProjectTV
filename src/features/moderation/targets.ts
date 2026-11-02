@@ -25,6 +25,9 @@ export type ModerationTarget = {
 };
 
 export const moderationTargets: Partial<Record<ReportTargetType, ModerationTarget>> = {
+  chat_message: { table: "chat_messages", previewFields: ["body"], authorColumn: "author_id", hasBoundary: true },
+  room: { table: "events", previewFields: ["title", "description"], authorColumn: "author_id", hasBoundary: true },
+  event: { table: "events", previewFields: ["title", "description"], authorColumn: "author_id", hasBoundary: true },
   comment: { table: "comments", previewFields: ["body"], authorColumn: "author_id", hasBoundary: true },
   profile: {
     table: "profiles",
