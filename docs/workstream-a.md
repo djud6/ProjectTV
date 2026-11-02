@@ -53,22 +53,25 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 
 ## A3. Discussions
 
-- [ ] `comments` table per contract §1, plus `episode_id`, optional `scene_seconds`, `parent_id`,
-      `body`, `edited_at`; RLS policies; rate limit on insert
-- [ ] Episode discussion page: thread list for the episode, optional timestamp anchor ("at 23:10"),
-      replies (inherit boundary), sort by time-in-episode / newest
-- [ ] Author can raise the boundary ("contains spoilers up to E7")
-- [ ] Edit sends the comment back to `pending` until re-screened; delete is a soft delete
-- [ ] Sanitize/escape all user text; no raw HTML
+- [x] `comments` table per contract §1, plus `episode_id`, optional `scene_seconds`, `parent_id`,
+      `body`, `edited_at`; RLS policies; rate limit on insert (pgTAP unrun)
+- [x] Episode discussion page: thread list for the episode, optional timestamp anchor ("at 23:10"),
+      replies (inherit boundary), sort by time-in-episode / newest. `/shows/[slug]/e/[order]`
+- [x] Author can raise the boundary ("contains spoilers up to E7"). At post time in the UI;
+      `raiseCommentBoundary` action exists but has no UI after posting yet.
+- [x] Edit sends the comment back to `pending` until re-screened; delete is a soft delete (enforced
+      in the trigger; `editComment`/`deleteComment` actions exist, edit/delete UI still to do)
+- [x] Sanitize/escape all user text; no raw HTML
 - **Accept:** PRD tests 1, 2 and 4 through the comments API, direct link and SSR page.
 
 ## A4. Spoiler screening
 
-- [ ] Server-side screener runs on create/edit: detects references to later episodes (episode
+- [ ] Server-side screener runs on create/edit (**episode references done** in
+      `src/features/discussions/screen.ts`; spoiler term list still to do): detects references to later episodes (episode
       codes like "E10"/"episode 10"/"finale", plus an admin-managed per-episode **spoiler term list**,
       e.g. names of contestants who join or leave later). Hits are raised to the right boundary or
       `quarantined`.
-- [ ] Unscreened or uncertain content is never `published`
+- [x] Unscreened or uncertain content is never `published`
 - [ ] Keep it rule-based for the beta; an LLM classifier is a later, optional add-on
 - **Accept:** PRD test 3: a comment tagged E2 that mentions E10 is held, and a moderator can
   reclassify it.

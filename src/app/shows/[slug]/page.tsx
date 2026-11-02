@@ -62,10 +62,10 @@ export default async function ShowPage({ params }: Params) {
           <ol className="divide-y rounded-lg border">
             {season.episodes.map((e) => (
               <li key={e.id} className="flex items-baseline justify-between gap-4 p-3">
-                <span>
+                <Link href={`/shows/${show.slug}/e/${e.order}`} className="hover:underline">
                   <span className="font-mono text-sm">{e.code}</span>{" "}
                   {e.title ?? <span className="text-sm opacity-60">Title hidden until you get here</span>}
-                </span>
+                </Link>
                 {e.runtimeMinutes && <span className="text-sm opacity-60">{e.runtimeMinutes} min</span>}
               </li>
             ))}

@@ -13,6 +13,15 @@ What's needed, why, and what you're blocked on (if anything).
 
 ## Open
 
+### [open] A→B Comments and a first-cut screener are in; reuse them for B's content (2026-11-01)
+On `a/comments`: `public.comments` (contract §1, boundary computed by trigger) and
+`screenComment(text, boundaryEpisode, episodes)` in `src/features/discussions/screen.ts`. It's
+pure and rule-based: it holds references to later episodes (codes, "E10", "episode 4" in the
+current season) and endgame wording. B can call it now for event titles/descriptions and poll
+options instead of waiting for the rest of A4. Hold → `quarantined`, otherwise `published`, set via
+the service client after the insert. The SQL helper `public.boundary_later(...)` is also available
+if you need "max of two boundaries" (e.g. replies or messages inheriting a room position).
+
 ### [open] A→B `episodes.title` is no longer readable from app code (2026-11-01)
 Migration `20261101140000_a_episode_title_gate.sql` (on `a/show-page`) revokes `title` on
 `public.episodes` from `anon`/`authenticated`, because any client could read spoiler titles with the
