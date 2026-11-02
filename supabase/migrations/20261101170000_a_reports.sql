@@ -4,7 +4,8 @@ create table public.moderation_targets (
 );
 alter table public.moderation_targets enable row level security;
 revoke all on public.moderation_targets from anon, authenticated;
-insert into public.moderation_targets values ('comment','comments','author_id',true), ('profile','profiles','id',false);
+-- 'comment' is registered below via register_moderation_target, which also attaches its policies.
+insert into public.moderation_targets values ('profile','profiles','id',false);
 alter table public.profiles add column suspended_until timestamptz;
 create function public.is_suspended(uid uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -146,6 +147,7 @@ begin
  execute format('create policy moderation_suspension_update on public.%I as restrictive for update using (not public.is_suspended(auth.uid())) with check (not public.is_suspended(auth.uid()))',p_table);
 end; $$;
 revoke execute on function public.register_moderation_target(text,name,name) from public,anon,authenticated;
+select public.register_moderation_target('comment','comments');
 
 -- Profile reports have no content status, but still honor the reporter's immediate hide.
 create policy moderation_profile_hides on public.profiles as restrictive for select using (
