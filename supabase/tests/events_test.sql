@@ -29,7 +29,7 @@ select lives_ok($$select public.rsvp_event('b1000000-0000-0000-0000-000000000001
 select throws_ok($$insert into public.events(host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status) values(auth.uid(),auth.uid(),'e9000000-0000-0000-0000-000000000001','Unauthorized public',now(),'UTC','public','published')$$,'42501',null,'ordinary user cannot create public event');
 select lives_ok($$insert into public.events(host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status) values(auth.uid(),auth.uid(),'e9000000-0000-0000-0000-000000000001','My private',now(),'UTC','private','published')$$,'ordinary user can create private event');
 select throws_ok($$update public.events set visibility='public' where title='My private'$$,'42501',null,'ordinary user cannot promote private event to public');
-select is((select spoiler_episode from public.events where title='My private'),1,'database assigns episode boundary');
+select is((select spoiler_episode from public.events where title='My private'),0,'database assigns previous episode boundary');
 select ok((select spoiler_seconds is null from public.events where title='My private'),'whole episode boundary until screening');
 select is((select episode_order from public.viewer_progress where user_id=auth.uid()),3,'RSVP never advances progress');
 
@@ -50,8 +50,9 @@ set local role authenticated;
 select is((select count(*) from public.event_by_invite('b2000000-0000-0000-0000-000000000003')),0::bigint,'host block revokes token access');
 select throws_ok($$select public.rsvp_event('b1000000-0000-0000-0000-000000000003','b2000000-0000-0000-0000-000000000003')$$,'42501','Unavailable','host block prevents RSVP');
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000002',true);
-select is((select count(*) from public.events),0::bigint,'not started viewer receives no episode events');
-select is((select count(*) from public.event_by_invite('b2000000-0000-0000-0000-000000000003')),0::bigint,'fresh viewer invite is locked');
+select is((select count(*) from public.events where spoiler_episode>0),0::bigint,'not started viewer receives no later episode events');
+select is((select count(*) from public.events where id='b1000000-0000-0000-0000-000000000001'),1::bigint,'first episode event is show-level');
+select is((select count(*) from public.event_by_invite('b2000000-0000-0000-0000-000000000003')),1::bigint,'fresh viewer can open first episode invite');
 
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000004',true);
 select lives_ok($$insert into public.events(host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status) values(auth.uid(),auth.uid(),'e9000000-0000-0000-0000-000000000001','Moderator public',now(),'UTC','public','published')$$,'moderator can create public events');
@@ -72,6 +73,25 @@ update public.events set status='quarantined' where id='b1000000-0000-0000-0000-
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
 select is((select count(*) from public.event_by_invite('b2000000-0000-0000-0000-000000000003')),0::bigint,'token never returns quarantined content even for moderator');
+reset role;
+
+-- Founder first-watch decision: previous episode entry, explicit room-only progress.
+reset role;
+update public.viewer_progress set episode_order=4,position_seconds=0,episode_completed=true
+ where user_id='a0000000-0000-0000-0000-000000000001';
+insert into public.events(id,host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status,spoiler_mode,event_status)
+select ('b4000000-0000-0000-0000-00000000000'||n)::uuid,
+ 'a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000003',
+ ('e9000000-0000-0000-0000-00000000000'||case when n=2 then 6 else 5 end)::uuid,
+ 'Spoiler-free party',now(),'UTC','public','published',case when n=3 then 'rewatch' else 'first_watch' end,'live'
+from generate_series(1,3) n;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select is((select count(*) from public.events where id='b4000000-0000-0000-0000-000000000001'),1::bigint,'finished E4 sees E5 event');
+select is((select count(*) from public.events where id='b4000000-0000-0000-0000-000000000002'),0::bigint,'finished E4 cannot see E6 event');
+select lives_ok($$select public.join_room('b4000000-0000-0000-0000-000000000001')$$,'finished E4 joins E5 room');
+select throws_ok($$select public.join_room('b4000000-0000-0000-0000-000000000002')$$,'42501','Room unavailable','finished E4 cannot join E6');
+
 reset role;
 select * from finish();
 rollback;

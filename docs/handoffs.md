@@ -23,10 +23,8 @@ revoked. Chat/event/room moderation entries are registered in A's `targets.ts` u
 Existing ReportButton, ProgressPrompt and analytics APIs are used; report backend and analytics
 storage still depend on A5/A7. Please wire A4 chat screening into the DB send path before enabling
 screened chat (the current B2 trigger publishes at the authoritative room boundary).
-Room acceptance is an additional restriction, never an override of saved SceneLock progress.
-B1's provisional whole-event boundary still gates entry, so first-watch viewers with incomplete
-saved progress cannot enter that episode's event. Any future temporary room-progress override
-needs an agreed A/B contract and SceneLock review; B2 does not modify A's core function.
+The founder resolved the first-watch question below. Also validate the follow-up
+`20261101180000_b_room_progress.sql` and its added tests; database/type generation remains open.
 
 
 
@@ -101,4 +99,11 @@ calls in A3/A5 without waiting. Not blocking.
 
 ## Done
 
-_(none yet)_
+### [closed] B to A first-watch room progress decision (2026-11-01)
+Founder approved explicit accepted room position as first-watch chat progress only; saved progress
+never changes. Events are visible from the previous episode. Implemented in
+`20261101180000_b_room_progress.sql`, room UI, and events/rooms pgTAP cases on `b/rooms`
+(uncommitted at founder request; PR link pending). Joining does not accept, rejoining resets
+consent, hosts stay in the event episode, and rewatch chat still requires saved progress.
+The original B2 saved-progress restriction is superseded. Contract 1 records this narrow exception;
+A review and Docker database validation remain in the open integration entry.

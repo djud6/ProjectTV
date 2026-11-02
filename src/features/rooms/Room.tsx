@@ -89,10 +89,10 @@ export function Room({ id, userId, host, showId, label, episode, rewatch, editio
   {rewatch && <p>Rewatch: discussion can spoil the whole episode.</p>}
   {error && <p role="alert">{error}</p>}
   {room && <p>Room position: episode {room.room_episode}, {Math.floor(room.room_seconds / 60)}:{String(room.room_seconds % 60).padStart(2, "0")}. {room.chat_paused && "Chat paused."}</p>}
-  {!joined ? <Button disabled={pending || !room} onClick={() => run(() => joinRoom(id))}>Join and accept current room position</Button> : <>
+  {!joined ? <Button disabled={pending || !room} onClick={() => run(() => joinRoom(id))}>Join room</Button> : <>
    <p role="status">{connection}</p>
-   <Button disabled={pending} onClick={() => run(() => acceptPosition(id))}>Accept current room position</Button>
-   <p className="text-sm">Accepting the room position does not change saved progress. Saved SceneLock progress still applies.</p>
+   <Button disabled={pending} onClick={() => run(() => acceptPosition(id))}>Show chat up to {room ? `${Math.floor(room.room_seconds / 60)}:${String(room.room_seconds % 60).padStart(2, "0")}` : "current position"} in {label}?</Button>
+   <p className="text-sm">Accepting shows chat up to this position in this room only. Your saved progress never changes. Rewatch chat also requires saved episode completion.</p>
    <Button variant="secondary" disabled={pending} onClick={() => run(() => leaveRoom(id))}>Leave room</Button>
    <details><summary>Present ({people.filter(person => present.includes(person)).length})</summary><ul>{people.filter(person => present.includes(person)).map(person => <li key={person}>{person === userId ? "You" : person}</li>)}</ul></details>
    <ol aria-label="Chat history" className="space-y-2">{messages.filter(m => !hidden.includes(m.id)).map(m => <li key={m.id}><Card>
@@ -108,9 +108,9 @@ export function Room({ id, userId, host, showId, label, episode, rewatch, editio
   {host && room && <Card><h2>Host controls</h2>
    <form className="space-y-2" onSubmit={e => {
     e.preventDefault(); const form = new FormData(e.currentTarget);
-    run(() => hostAction({ eventId: id, action: "position", episode: Number(form.get("episode")), seconds: Number(form.get("seconds")), editionId: String(form.get("edition")) || null }));
+    run(() => hostAction({ eventId: id, action: "position", episode, seconds: Number(form.get("seconds")), editionId: String(form.get("edition")) || null }));
    }}>
-    <Input label="Episode order" name="episode" type="number" min={room.room_episode} defaultValue={room.room_episode} required />
+    <p>Episode: {label}</p>
     <Input label="Position in seconds" name="seconds" type="number" min={0} defaultValue={room.room_seconds} required />
     <Select label="Viewing edition" name="edition" defaultValue={room.room_edition_id ?? ""}>
      <option value="">Unspecified (whole-episode protection)</option>
