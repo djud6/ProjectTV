@@ -27,7 +27,8 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 
 ## A1. Accounts & onboarding ⇢ B
 
-- [ ] Sign up / sign in / sign out (email + one social provider), auth callback route ⇢ B
+- [x] Sign up / sign in / sign out (email + one social provider), auth callback route ⇢ B. Social
+      buttons appear once a provider is chosen (decisions.md) and set in `NEXT_PUBLIC_AUTH_PROVIDERS`.
 - [ ] Onboarding: pick username (replace placeholder), choose favourite shows, set progress per show
       (default "not started"); set `onboarded_at`
 - [ ] Profile page `/u/[username]` and edit settings (display name, avatar upload to Storage, bio,
