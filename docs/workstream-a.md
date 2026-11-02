@@ -21,7 +21,7 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 - [x] SceneLock pgTAP + vitest suites (18 + 17 cases)
 - [ ] Run `npm run db:start && npm run test:db` on a machine with Docker and confirm the pgTAP suite
       passes against real Supabase. It was only verified in PGlite with stubbed `auth`.
-- [ ] `supabase/seed.sql`: one reality show with 2 editions, 2 seasons, ~10 episodes (incl. a
+- [x] `supabase/seed.sql`: one reality show with 2 editions, 2 seasons, ~10 episodes (incl. a
       special), plus 4 test users (mid-season, not started, finished, moderator) ⇢ B
 - [ ] Generate `src/types/database.ts` and commit ⇢ B
 
@@ -44,10 +44,10 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
       viewer's progress are hidden** (show the `display_code` only).
 - [ ] Admin catalog tooling (moderator/admin only): create/edit shows, editions, seasons, episodes,
       with a source/attribution field. A CSV/JSON import script is fine for the beta.
-- [ ] `setProgress` Server Action + `<ProgressPrompt>` component (contract §3) ⇢ B
+- [x] `setProgress` Server Action + `<ProgressPrompt>` component (contract §3) ⇢ B
 - [ ] Progress UI: "I'm on E5 at 23:10" or "I finished E5", with a choice of edition. Moving forward
       asks for confirmation; moving back is allowed.
-- [ ] Progress change revalidates the viewer's cached pages
+- [x] Progress change revalidates the viewer's cached pages
 - **Accept:** PRD test 9: change progress, and no stale page or feed shows newly locked content.
 
 ## A3. Discussions
@@ -74,8 +74,9 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 
 ## A5. Reports, moderation, blocking
 
-- [ ] `reports` table, `reportContent` action, `<ReportButton>` (contract §5) ⇢ B
-- [ ] `src/features/moderation/targets.ts` registry with `comment` and `profile` ⇢ B
+- [ ] `reports` table, `reportContent` action, `<ReportButton>` (contract §5) ⇢ B. Interface and
+      component done; table + backend remain.
+- [x] `src/features/moderation/targets.ts` registry with `comment` and `profile` ⇢ B
 - [ ] Moderation console `/mod`: queue by age/severity, preview with boundary, actions (hide,
       remove, restore, reclassify boundary, warn/suspend user), resolution notes; every action writes
       `audit_events`

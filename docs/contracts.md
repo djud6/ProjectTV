@@ -43,11 +43,15 @@ screening stays `pending` or `quarantined`.
 - **For B:** to check a list of users server-side (e.g. notification fan-out), load their
   `viewer_progress` rows with the service client and call `canView` for each.
 
-## 3. Progress (A owns) — planned
+## 3. Progress (A owns) — ready (not yet run against a live DB)
 
 - A provides `setProgress({ showId, editionId, episode, positionSeconds, episodeCompleted })`
   as a Server Action in `src/features/progress/actions.ts`, plus a `<ProgressPrompt showId>` client
   component asking the user to confirm a progress update.
+- Code: [actions.ts](../src/features/progress/actions.ts),
+  [ProgressPrompt.tsx](../src/features/progress/ProgressPrompt.tsx). Usage:
+  `<ProgressPrompt showId={id} suggestion={{ editionId, episode: 5, episodeCompleted: true, label: "S1E5" }} />`.
+  `label` must be spoiler-free (the `display_code`, never the title).
 - **B never writes `viewer_progress`.** When a watch party ends, B shows `<ProgressPrompt>` so the
   user can confirm "I've finished E5".
 - B's room position (where the room currently is during a live party) is B's own data and lives in
@@ -59,11 +63,17 @@ screening stays `pending` or `quarantined`.
   follows, RSVPs on someone's event and poll comments.
 - A builds the block/unblock UI and `blockUser(userId)` action.
 
-## 5. Reports & moderation (A owns; B registers targets) — planned
+## 5. Reports & moderation (A owns; B registers targets) — interface ready / backend planned
 
 - A creates `reports` and the RPC/Server Action
   `reportContent({ targetType, targetId, kind: 'spoiler' | 'abuse' | 'spam' | 'other', note })`, plus
   a reusable `<ReportButton targetType targetId />`.
+- Code: [actions.ts](../src/features/moderation/actions.ts) (`reportContent`, returns
+  `not_implemented` until A5 lands the `reports` table), [report.ts](../src/features/moderation/report.ts)
+  (zod schema + types), [ReportButton.tsx](../src/features/moderation/ReportButton.tsx) (takes an
+  optional `onReported(kind)` so the caller can hide a reported spoiler at once),
+  [targets.ts](../src/features/moderation/targets.ts). B can render `<ReportButton>` and add registry
+  entries now; nothing changes on B's side when the backend arrives.
 - Target types: `comment`, `profile` (A) and `chat_message`, `poll`, `poll_option`, `event`, `room`
   (B).
 - A maintains a registry in `src/features/moderation/targets.ts` mapping each target type to its
@@ -98,8 +108,10 @@ screening stays `pending` or `quarantined`.
   invent parallel ones.
 - Until those exist, A uses plain Tailwind in feature folders and switches later.
 
-## 9. Analytics (A owns helper; each instruments own features) — planned
+## 9. Analytics (A owns helper; each instruments own features) — interface ready / backend planned
 
 - A creates `analytics_events` (no PII beyond user id) and `track(name, props)`.
+- Code: [src/lib/analytics/track.ts](../src/lib/analytics/track.ts) (server-only, typed event names).
+  It is a no-op until A7 adds the table, so B can instrument now.
 - Event names: `signup`, `progress_set`, `comment_created`, `report_created` (A) and
   `event_created`, `rsvp`, `room_joined`, `chat_sent`, `poll_voted`, `follow` (B).
