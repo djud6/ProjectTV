@@ -21,13 +21,16 @@ export function enabledProviders(raw = process.env.NEXT_PUBLIC_AUTH_PROVIDERS): 
 
 /**
  * Only same-site relative paths survive, so `?next=` can't be used as an open redirect.
- * Rejects protocol-relative (`//evil`), backslash tricks (`/\evil`) and absolute URLs.
+ * Rejects protocol-relative (`//evil`, also after dot-segment normalisation), backslash tricks
+ * (`/\evil`) and absolute URLs.
  */
 export function safeNext(next: string | null | undefined, fallback = "/onboarding"): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return fallback;
   try {
     const url = new URL(next, "http://local.invalid");
     if (url.origin !== "http://local.invalid") return fallback;
+    // Dot segments can normalise into a protocol-relative path (`/a/..//evil` -> `//evil`).
+    if (url.pathname.startsWith("//")) return fallback;
     return url.pathname + url.search + url.hash;
   } catch {
     return fallback;

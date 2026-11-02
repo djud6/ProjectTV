@@ -20,6 +20,9 @@ describe("safeNext", () => {
     "\\\\evil.example",
     "javascript:alert(1)",
     "shows",
+    "/a/..//evil.example",
+    "/a/../..//evil.example/path",
+    "/./%2e%2e//evil.example",
   ])("falls back for %s", (input) => {
     expect(safeNext(input)).toBe("/onboarding");
   });
