@@ -27,6 +27,12 @@ describe("screenComment", () => {
     expect(screenComment("S1E2 was better than episode 1", 3, episodes)).toEqual({ action: "publish" });
   });
 
+  it("reads bare numbers in the given context season, not the boundary's", () => {
+    // An event for S2E1 is visible from the S1 Reunion (order 6).
+    expect(screenComment("Episode 1: they kiss", 6, episodes)).toEqual({ action: "publish" });
+    expect(screenComment("Episode 1: they kiss", 6, episodes, "s2")).toMatchObject({ action: "hold", referencedOrder: 7 });
+  });
+
   it("reads a bare episode number in the season being discussed", () => {
     expect(referencedOrders("ep 4", episodes, "s1")).toEqual([4]);
     expect(referencedOrders("ep 4", episodes, "s2")).toEqual([4, 10]);

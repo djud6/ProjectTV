@@ -19,11 +19,6 @@ quarantine everything else. Events now use the comments pattern (insert `pending
 `screenComment` on the server, publish or quarantine via the service client). Polls should move to
 the same pattern; replace both screening paths together so direct RPC callers can't self-publish.
 
-### [open] B→A Moderation preview is empty for B targets (2026-12-02)
-`moderation_preview` returns only `body` (or `bio`), so polls (`title`), poll options (`label`) and
-events (`title`, `description`) show no text in `/mod`. It should return the `previewFields` from
-`targets.ts` (or a per-target column list in `moderation_targets`).
-
 ### [open] B→founder Who triages auto-quarantined events? (2026-12-02)
 Events that fail screening are `quarantined`, but `/mod` lists only reports and appeals, so nobody
 sees them unless someone reports them. Decide who reviews them and add a queue for screened-out content.

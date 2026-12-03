@@ -17,18 +17,20 @@ function refresh(id: string) {
 async function screenEvent(id: string) {
  const admin = createServiceClient();
  const { data: event, error: eventError } = await admin.from("events")
-  .select("title,description,show_id,spoiler_episode")
+  .select("title,description,show_id,spoiler_episode,episode_id")
   .eq("id", id).eq("status", "pending").maybeSingle();
  if (eventError || !event) return;
 
  const { data: episodes, error: episodeError } = await admin.from("episodes")
-  .select("episode_order,display_code,season_id").eq("show_id", event.show_id);
+  .select("id,episode_order,display_code,season_id").eq("show_id", event.show_id);
  if (episodeError || !episodes?.length) return;
 
  const verdict = screenComment(
   event.title + "\n" + event.description,
   event.spoiler_episode,
   episodes.map(ep => ({ order: ep.episode_order, code: ep.display_code, seasonId: ep.season_id })),
+  // Read "episode 1" in the scheduled episode's season, not the earlier boundary's.
+  episodes.find(ep => ep.id === event.episode_id)?.season_id ?? null,
  );
  // A concurrent edit or moderation change can invalidate the screened text or boundary.
  await admin.from("events").update({ status: verdict.action === "publish" ? "published" : "quarantined" })

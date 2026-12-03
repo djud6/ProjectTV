@@ -57,6 +57,17 @@ describe("event screening", () => {
   },
  );
 
+ it("reads episode numbers in a premiere's own season, not its earlier boundary's", async () => {
+  const premiere = [
+   { id: "s1e1", episode_order: 1, display_code: "S1E1", season_id: "s1" },
+   { id: "s2e1", episode_order: 2, display_code: "S2E1", season_id: "s2" },
+  ];
+  const { admin } = setup({ ...saved, title: "Episode 1: they kiss", episode_id: "s2e1" } as typeof saved,
+   { data: premiere, error: null });
+  await createEvent(input);
+  expect(admin.update).toHaveBeenCalledWith({ status: "quarantined" });
+ });
+
  it("leaves a rescheduled event pending when the catalog is unavailable", async () => {
   const { client, admin } = setup(saved, { data: [], error: new Error("Unavailable") });
   await rescheduleEvent({ ...input, id });

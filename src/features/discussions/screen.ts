@@ -40,13 +40,16 @@ export function referencedOrders(
 /**
  * `boundaryEpisode` is the comment's spoiler_episode after the DB has applied its floors.
  * A reference to anything later than that means the comment may spoil people at the boundary.
+ * `contextSeasonId` overrides the season bare numbers are read in, for content that is about a
+ * later episode than its boundary (an event for S2E1 is visible from the S1 finale).
  */
 export function screenComment(
   text: string,
   boundaryEpisode: number,
   episodes: ScreenEpisode[],
+  contextSeasonId?: string | null,
 ): ScreenVerdict {
-  const season = episodes.find((e) => e.order === boundaryEpisode)?.seasonId ?? null;
+  const season = contextSeasonId ?? episodes.find((e) => e.order === boundaryEpisode)?.seasonId ?? null;
   const later = referencedOrders(text, episodes, season).filter((o) => o > boundaryEpisode);
   if (later.length > 0) {
     const ref = later[later.length - 1];

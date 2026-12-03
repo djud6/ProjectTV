@@ -22,8 +22,8 @@ export default async function ModerationPage() {
     let boundary = "No episode boundary";
     if (preview?.show_id && preview.spoiler_episode > 0) {
       const { data: episode } = await db.from("episodes").select("display_code").eq("show_id", preview.show_id).eq("episode_order", preview.spoiler_episode).maybeSingle();
-      boundary = `${episode?.display_code ?? "Episode boundary"} · ${preview.spoiler_seconds == null ? "whole episode" : `${preview.spoiler_seconds}s`} · edition ${preview.spoiler_edition_id ?? "unspecified"}`;
+      boundary = `${episode?.display_code ?? "Episode boundary"} Â· ${preview.spoiler_seconds == null ? "whole episode" : `${preview.spoiler_seconds}s`} Â· edition ${preview.spoiler_edition_id ?? "unspecified"}`;
     }
-    return <article key={item.id} className="space-y-3 rounded border p-4"><h2>{item.kind} · {item.target_type}</h2><p>{new Date(item.created_at).toISOString()}</p><p>{item.note}</p><p>{boundary}</p><p>Status: {preview?.status ?? "unavailable"}</p><p className="whitespace-pre-wrap">{previewError ? "Preview unavailable" : preview?.body ?? "No text preview"}</p><ModerationForm targetType={item.target_type} targetId={item.target_id} /></article>;
+    return <article key={item.id} className="space-y-3 rounded border p-4"><h2>{item.kind} Â· {item.target_type}</h2><p>{new Date(item.created_at).toISOString()}</p><p>{item.note}</p><p>{boundary}</p><p>Status: {preview?.status ?? "unavailable"}</p><p className="whitespace-pre-wrap">{previewError ? "Preview unavailable" : preview?.body ?? "No text preview"}</p><ModerationForm targetType={item.target_type} targetId={item.target_id} /></article>;
   }))}</main>;
 }

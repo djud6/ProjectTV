@@ -1219,6 +1219,10 @@ export type Database = {
           visibility: string
         }[]
       }
+      event_hidden_for_viewer: {
+        Args: { p_event: string }
+        Returns: boolean
+      }
       event_member: {
         Args: { p_event: string }
         Returns: boolean
