@@ -16,6 +16,7 @@ a decision, strike it through and add the new one; don't delete history.
 | 2026-10-28 | Proposed: **episode-level progress is the default UX**, and timestamps are optional per post/room. Full timestamp precision only for curated editions. | Answers the PRD's open question pragmatically. Founder to confirm. |
 | 2026-10-28 | Creators are approved manually during the beta (admin sets role) | Recommended in the PRD. |
 | 2026-10-28 | Planning dates are aspirational; scope is cut before safety | Founder guidance. |
+| 2026-11-01 | Episode titles are gated in the database: `episodes.title` is not granted to `anon`/`authenticated`, and `visible_episode_titles(show)` returns titles up to and including the viewer's current episode (A) | The catalog is world-readable, so "the API layer decides" let any client fetch every title with the anon key. The current episode's title counts as seen. |
 
 ## Open questions (founder / team)
 
@@ -30,3 +31,5 @@ a decision, strike it through and add the new one; don't delete history.
 - [ ] Email provider for reminders (or in-app only for the beta).
 - [ ] Ownership/equity/IP assignment between the founders, documented before outside users join.
 - [ ] Trademark/domain check on "SceneTalk".
+
+- 2026-11-01 (A5): 10 reports/hour per reporter, 3 distinct open spoiler reports quarantine published content. Persistent per-reporter hides and restrictive content policies prevent author-policy bypasses. Migration-only target registration installs hide/block and suspended INSERT policies; A3/B integrate when their tables land. Moderator-only RPC previews may bypass SceneLock for review. Warnings are audited; delivery awaits notifications. DB verification pending Docker and shared-contract review pending the other developer.

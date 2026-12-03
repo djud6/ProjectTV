@@ -21,7 +21,7 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 - [x] SceneLock pgTAP + vitest suites (18 + 17 cases)
 - [ ] Run `npm run db:start && npm run test:db` on a machine with Docker and confirm the pgTAP suite
       passes against real Supabase. It was only verified in PGlite with stubbed `auth`.
-- [ ] `supabase/seed.sql`: one reality show with 2 editions, 2 seasons, ~10 episodes (incl. a
+- [x] `supabase/seed.sql`: one reality show with 2 editions, 2 seasons, ~10 episodes (incl. a
       special), plus 4 test users (mid-season, not started, finished, moderator) ⇢ B
 - [ ] Generate `src/types/database.ts` and commit ⇢ B
 
@@ -40,57 +40,64 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 
 ## A2. Catalog & progress ⇢ B
 
-- [ ] Show page `/shows/[slug]`: seasons and episodes in `episode_order`. **Episode titles past the
-      viewer's progress are hidden** (show the `display_code` only).
+- [x] Show page `/shows/[slug]`: seasons and episodes in `episode_order`. **Episode titles past the
+      viewer's progress are hidden** (show the `display_code` only). Enforced in the DB: `episodes.title`
+      is not granted to API roles; titles come from `visible_episode_titles(show)` (pgTAP unrun).
 - [ ] Admin catalog tooling (moderator/admin only): create/edit shows, editions, seasons, episodes,
       with a source/attribution field. A CSV/JSON import script is fine for the beta.
-- [ ] `setProgress` Server Action + `<ProgressPrompt>` component (contract §3) ⇢ B
+- [x] `setProgress` Server Action + `<ProgressPrompt>` component (contract §3) ⇢ B
 - [ ] Progress UI: "I'm on E5 at 23:10" or "I finished E5", with a choice of edition. Moving forward
       asks for confirmation; moving back is allowed.
-- [ ] Progress change revalidates the viewer's cached pages
+- [x] Progress change revalidates the viewer's cached pages
 - **Accept:** PRD test 9: change progress, and no stale page or feed shows newly locked content.
 
 ## A3. Discussions
 
-- [ ] `comments` table per contract §1, plus `episode_id`, optional `scene_seconds`, `parent_id`,
-      `body`, `edited_at`; RLS policies; rate limit on insert
-- [ ] Episode discussion page: thread list for the episode, optional timestamp anchor ("at 23:10"),
-      replies (inherit boundary), sort by time-in-episode / newest
-- [ ] Author can raise the boundary ("contains spoilers up to E7")
-- [ ] Edit sends the comment back to `pending` until re-screened; delete is a soft delete
-- [ ] Sanitize/escape all user text; no raw HTML
+- [x] `comments` table per contract §1, plus `episode_id`, optional `scene_seconds`, `parent_id`,
+      `body`, `edited_at`; RLS policies; rate limit on insert (pgTAP unrun)
+- [x] Episode discussion page: thread list for the episode, optional timestamp anchor ("at 23:10"),
+      replies (inherit boundary), sort by time-in-episode / newest. `/shows/[slug]/e/[order]`
+- [x] Author can raise the boundary ("contains spoilers up to E7"). At post time in the UI;
+      `raiseCommentBoundary` action exists but has no UI after posting yet.
+- [x] Edit sends the comment back to `pending` until re-screened; delete is a soft delete (enforced
+      in the trigger; `editComment`/`deleteComment` actions exist, edit/delete UI still to do)
+- [x] Sanitize/escape all user text; no raw HTML
 - **Accept:** PRD tests 1, 2 and 4 through the comments API, direct link and SSR page.
 
 ## A4. Spoiler screening
 
-- [ ] Server-side screener runs on create/edit: detects references to later episodes (episode
+- [ ] Server-side screener runs on create/edit (**episode references done** in
+      `src/features/discussions/screen.ts`; spoiler term list still to do): detects references to later episodes (episode
       codes like "E10"/"episode 10"/"finale", plus an admin-managed per-episode **spoiler term list**,
       e.g. names of contestants who join or leave later). Hits are raised to the right boundary or
       `quarantined`.
-- [ ] Unscreened or uncertain content is never `published`
+- [x] Unscreened or uncertain content is never `published`
 - [ ] Keep it rule-based for the beta; an LLM classifier is a later, optional add-on
 - **Accept:** PRD test 3: a comment tagged E2 that mentions E10 is held, and a moderator can
   reclassify it.
 
 ## A5. Reports, moderation, blocking
 
-- [ ] `reports` table, `reportContent` action, `<ReportButton>` (contract §5) ⇢ B
-- [ ] `src/features/moderation/targets.ts` registry with `comment` and `profile` ⇢ B
-- [ ] Moderation console `/mod`: queue by age/severity, preview with boundary, actions (hide,
+- [x] `reports` table, `reportContent` action, `<ReportButton>` (contract §5) ⇢ B. Interface and
+      component and backend implemented; SQL verification pending Docker.
+- [x] `src/features/moderation/targets.ts` registry with `comment` and `profile` ⇢ B
+- [x] Moderation console `/mod`: queue by age/severity, preview with boundary, actions (hide,
       remove, restore, reclassify boundary, warn/suspend user), resolution notes; every action writes
       `audit_events`
-- [ ] Appeals: the author of removed content can request review once (simple form → queue)
-- [ ] Block/unblock UI and action; blocked users' content is hidden both ways in A's surfaces
-- [ ] Suspended users can't post (RLS or insert check)
+- [x] Appeals: the author of removed content can request review once (simple form → queue)
+- [x] Block/unblock UI and action; blocked users' content is hidden both ways in A's surfaces
+- [x] Suspended users can't post (RLS or insert check)
 - **Accept:** PRD tests 7 and 10; a "report spoiler" hides the item for the reporter immediately.
+
+A5 integration: A3/B must call `public.register_moderation_target` after their content tables exist; see contract 5. pgTAP is written but unrun without Docker. Removed-content pages can mount `AppealForm`. Cross-workstream contract changes require the other developer's review.
 
 ## A6. Search & previews
 
-- [ ] Search shows/episodes/comments via the RLS-scoped client only. Autocomplete must not suggest
+- [x] Search shows/episodes/comments via the RLS-scoped client only. Autocomplete must not suggest
       locked episode titles or comment text.
-- [ ] Share links and OG metadata for shows/comments contain no spoilers (episode code only;
+- [x] Share links and OG metadata for shows/comments contain no spoilers (episode code only;
       comment text only if boundary = 0)
-- [ ] Signed-out visitors see show-level content only
+- [x] Signed-out visitors see show-level content only
 
 ## A7. Safety & launch readiness (A leads, B contributes)
 

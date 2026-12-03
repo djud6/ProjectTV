@@ -43,27 +43,37 @@ screening stays `pending` or `quarantined`.
 - **For B:** to check a list of users server-side (e.g. notification fan-out), load their
   `viewer_progress` rows with the service client and call `canView` for each.
 
-## 3. Progress (A owns) — planned
+## 3. Progress (A owns) — ready (not yet run against a live DB)
 
 - A provides `setProgress({ showId, editionId, episode, positionSeconds, episodeCompleted })`
   as a Server Action in `src/features/progress/actions.ts`, plus a `<ProgressPrompt showId>` client
   component asking the user to confirm a progress update.
+- Code: [actions.ts](../src/features/progress/actions.ts),
+  [ProgressPrompt.tsx](../src/features/progress/ProgressPrompt.tsx). Usage:
+  `<ProgressPrompt showId={id} suggestion={{ editionId, episode: 5, episodeCompleted: true, label: "S1E5" }} />`.
+  `label` must be spoiler-free (the `display_code`, never the title).
 - **B never writes `viewer_progress`.** When a watch party ends, B shows `<ProgressPrompt>` so the
   user can confirm "I've finished E5".
 - B's room position (where the room currently is during a live party) is B's own data and lives in
   B's tables.
 
-## 4. Blocking (A owns) — ready (SQL) / planned (UI)
+## 4. Blocking (A owns) — ready (SQL + UI; DB verification pending)
 
 - `public.is_blocked_between(a, b)` is available now. B must use it for room joins, chat visibility,
   follows, RSVPs on someone's event and poll comments.
-- A builds the block/unblock UI and `blockUser(userId)` action.
+- A provides `blockUser(userId)` / `unblockUser(userId)` and `<BlockButton userId />` in `src/features/moderation` (Server Component with client controls).
 
-## 5. Reports & moderation (A owns; B registers targets) — planned
+## 5. Reports & moderation (A owns; B registers targets) — ready (DB verification pending)
 
 - A creates `reports` and the RPC/Server Action
   `reportContent({ targetType, targetId, kind: 'spoiler' | 'abuse' | 'spam' | 'other', note })`, plus
   a reusable `<ReportButton targetType targetId />`.
+- Code: [actions.ts](../src/features/moderation/actions.ts) (`reportContent`, returns
+  structured success/failure results; A5 backend implemented), [report.ts](../src/features/moderation/report.ts)
+  (zod schema + types), [ReportButton.tsx](../src/features/moderation/ReportButton.tsx) (takes an
+  optional `onReported(kind)` so the caller can hide a reported spoiler at once),
+  [targets.ts](../src/features/moderation/targets.ts). B can render `<ReportButton>` and add registry
+  entries now; nothing changes on B's side when the backend arrives.
 - Target types: `comment`, `profile` (A) and `chat_message`, `poll`, `poll_option`, `event`, `room`
   (B).
 - A maintains a registry in `src/features/moderation/targets.ts` mapping each target type to its
@@ -74,6 +84,29 @@ screening stays `pending` or `quarantined`.
   it for everyone (`quarantined`).
 - Room-level host actions (mute, remove, ban) are B's and must write `audit_events` with
   `action = 'room.*'`.
+
+### A5 policy integration (2026-11-01)
+
+`20261101170000_a_reports.sql` implements the backend. DB tests are written but unrun (no Docker).
+Content owners must register after creating their table and its base SceneLock/author policies:
+
+```sql
+select public.register_moderation_target('comment', 'comments', 'author_id');
+```
+
+This adds **restrictive** SELECT policies for `hidden_for_viewer(type,id)` and bidirectional blocking,
+plus restrictive INSERT/UPDATE policies using `not public.is_suspended(auth.uid())`. The existing base
+SceneLock policy is still required. Only migration/admin roles can register tables. Register B's
+corresponding type/table pairs and keep `targets.ts` in sync; never accept SQL identifiers from clients.
+Profile reports support warn/suspend; profiles have no content lifecycle/boundary to quarantine.
+Three distinct open spoiler reports quarantine published content; resolved reports do not count.
+Reporter hides persist after resolution/restoration. Report insertion is limited to 10/hour/user,
+serialized in the DB; only RLS-visible targets can be reported. Warnings and suspensions are recorded
+with their reason in `audit_events`; delivery notifications await B's `notify()` implementation.
+`/mod` is moderator/admin-only, including its preview RPC; moderation review intentionally bypasses
+SceneLock for reviewers. No service-role content is sent through public surfaces.
+`<AppealForm targetType targetId />` is ready for removed-content author views; the RPC checks
+ownership and removal, allows one lifetime appeal per target, and the console includes appeals.
 
 ## 6. Profiles, roles and creator approval (A owns) — ready (schema) / planned (UI)
 
@@ -98,8 +131,10 @@ screening stays `pending` or `quarantined`.
   invent parallel ones.
 - Until those exist, A uses plain Tailwind in feature folders and switches later.
 
-## 9. Analytics (A owns helper; each instruments own features) — planned
+## 9. Analytics (A owns helper; each instruments own features) — ready (DB verification pending)
 
 - A creates `analytics_events` (no PII beyond user id) and `track(name, props)`.
+- Code: [src/lib/analytics/track.ts](../src/lib/analytics/track.ts) (server-only, typed event names).
+  It is a no-op until A7 adds the table, so B can instrument now.
 - Event names: `signup`, `progress_set`, `comment_created`, `report_created` (A) and
   `event_created`, `rsvp`, `room_joined`, `chat_sent`, `poll_voted`, `follow` (B).
