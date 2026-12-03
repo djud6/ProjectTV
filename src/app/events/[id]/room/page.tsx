@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { Polls } from "@/features/polls/Polls";
 import { Room } from "@/features/rooms/Room";
 import { roomId } from "@/features/rooms/schema";
 
@@ -17,6 +18,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
   .eq("id", event.episode_id).single();
  if (!episode) notFound();
  const { data: editions } = await db.from("editions").select("id,name").eq("show_id", event.show_id);
- return <Room id={id} userId={user.id} host={event.host_id === user.id} showId={event.show_id}
-  label={episode.display_code} episode={episode.episode_order} editions={editions ?? []} rewatch={event.spoiler_mode === "rewatch"} />;
+ return <div className="space-y-8"><Room id={id} userId={user.id} host={event.host_id === user.id} showId={event.show_id}
+  label={episode.display_code} episode={episode.episode_order} editions={editions ?? []} rewatch={event.spoiler_mode === "rewatch"} />
+  <Polls episodeId={null} eventId={id} episode={episode.episode_order} /></div>;
 }

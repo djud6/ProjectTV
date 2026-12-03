@@ -75,15 +75,20 @@ acceptance remain unverified. Load testing awaits the founder's N.
 
 ## B3. Polls
 
-- [ ] `polls`, `poll_options` (each with its own boundary, since options can reveal future
+- [x] `polls`, `poll_options` (each with its own boundary, since options can reveal future
       contestants), `poll_votes` (unique per user per poll)
-- [ ] Episode-scoped polls on episode pages and inside rooms; creator/host can close a poll
-- [ ] Results are spoiler-safe: store result snapshots keyed by boundary (or count only votes cast
+- [x] Episode-scoped polls on episode pages and inside rooms; creator/host can close a poll
+- [x] Results are spoiler-safe: store result snapshots keyed by boundary (or count only votes cast
       by viewers at or before the reader's progress). A viewer must never see results influenced by
       people further ahead (PRD test 5).
-- [ ] Options/titles are screened like other content ⇠ A4
-- [ ] Register `poll` / `poll_option` in the moderation registry ⇠ A5
+- [x] Options/titles are screened like other content ⇠ A4
+- [x] Register `poll` / `poll_option` in the moderation registry ⇠ A5
 - **Accept:** PRD test 5.
+
+B3 validation: unit/schema checks and SQL regression tests cover polling and PRD test 5.
+The pgTAP suite is **unrun: Docker is unavailable**. Live migration/RLS/RPC behavior, generated
+database types and browser acceptance remain unverified. Free text is conservatively quarantined
+until A4 screening integration; exact generic text can publish.
 
 ## B4. Social: follows, creator pages, Watch With Me
 

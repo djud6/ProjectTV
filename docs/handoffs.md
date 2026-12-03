@@ -13,6 +13,26 @@ What's needed, why, and what you're blocked on (if anything).
 
 ## Open
 
+### [open] B to A B3 polls integration and validation (2026-11-01)
+Render the async Server Component `<EpisodePolls episodeId={episode.id} />` from
+`@/features/polls/EpisodePolls` on A's episode page. Its only prop is `episodeId: string` (UUID).
+It queries only spoiler-free episode metadata; the client loads polls/options through RLS and
+counts through `poll_results(poll_id)`. Room integration is already in the event room page.
+Polls use saved progress, including inside rooms; the chat-only room consent exception does not apply.
+
+`screenPollText` in `src/features/polls/screen.ts` is a small local adapter, with a TODO to switch
+to A's `screenComment(text, boundaryEpisode, episodes)` once a/comments merges. Nothing was copied
+from A. Currently only exact generic text passes; all uncertain free text is quarantined. The DB
+`poll_text_status` duplicates this conservative allowlist to prevent direct RPC publication bypass.
+Replace both screening paths together. Polls/options default pending; only passing screening publishes.
+Options have individual whole-episode boundaries at least the poll boundary. Moderators raising a
+poll boundary must raise its options first. Poll/poll_option targets are registered under contract 5.
+
+Please run `20261101190000_b_polls.sql` and `supabase/tests/polls_test.sql` with Docker and regenerate
+`src/types/database.ts`. Docker is unavailable here; live SQL/RLS/RPC and browser acceptance remain
+unverified. Review the B3 contract addition below under the shared-file review rule.
+
+
 ### [open] B to A B2 integration and database validation (2026-11-01)
 B2 adds room state on events, room_participants, chat_messages, RLS helpers, audited host RPCs
 and private id-only Presence policies in `20261101150000_b_rooms.sql`. Please run this migration

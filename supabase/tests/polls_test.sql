@@ -1,0 +1,90 @@
+-- Fixed seed fixtures. Run with npm run test:db on a Docker-capable machine.
+begin;
+create extension if not exists pgtap with schema extensions;
+select no_plan();
+insert into public.polls(id,episode_id,show_id,spoiler_episode,author_id,title,status) values
+ ('b3000000-0000-0000-0000-000000000001','e9000000-0000-0000-0000-000000000001','5e000000-0000-0000-0000-000000000001',1,'a0000000-0000-0000-0000-000000000003','Did you enjoy this episode?','published'),
+ ('b3000000-0000-0000-0000-000000000002','e9000000-0000-0000-0000-000000000005','5e000000-0000-0000-0000-000000000001',5,'a0000000-0000-0000-0000-000000000003','Future poll','published');
+insert into public.poll_options(id,poll_id,show_id,spoiler_episode,label,position,status) values
+ ('b3100000-0000-0000-0000-000000000001','b3000000-0000-0000-0000-000000000001','5e000000-0000-0000-0000-000000000001',1,'Yes',0,'published'),
+ ('b3100000-0000-0000-0000-000000000002','b3000000-0000-0000-0000-000000000001','5e000000-0000-0000-0000-000000000001',5,'Future contestant',1,'published');
+select throws_ok($$insert into public.poll_options(poll_id,show_id,spoiler_episode,label,position) values('b3000000-0000-0000-0000-000000000001','5e000000-0000-0000-0000-000000000001',0,'Invalid',2)$$,'23514','Option boundary precedes poll','option cannot lower poll boundary');
+create temporary table progress_before as select * from public.viewer_progress;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select lives_ok($$select public.vote_poll('b3000000-0000-0000-0000-000000000001','b3100000-0000-0000-0000-000000000001')$$,'ahead viewer votes');
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select is((select count(*) from public.poll_options where poll_id='b3000000-0000-0000-0000-000000000001'),1::bigint,'hidden option excluded from episode and room query');
+select is((select count(*) from public.polls where id='b3000000-0000-0000-0000-000000000002'),0::bigint,'future poll title hidden');
+select is((select count(*) from public.poll_results('b3000000-0000-0000-0000-000000000002')),0::bigint,'future poll results hidden');
+select is((select count(*) from public.poll_results('b3000000-0000-0000-0000-000000000001')),1::bigint,'results exclude hidden option');
+select is((select votes from public.poll_results('b3000000-0000-0000-0000-000000000001')),0::bigint,'PRD 5: ahead vote does not influence reader count');
+select throws_ok($$select * from public.poll_votes$$,'42501',null,'raw vote records cannot be queried');
+select throws_ok($$select public.vote_poll('b3000000-0000-0000-0000-000000000001','b3100000-0000-0000-0000-000000000002')$$,'42501','Unavailable','cannot vote for hidden option');
+select lives_ok($$select public.vote_poll('b3000000-0000-0000-0000-000000000001','b3100000-0000-0000-0000-000000000001')$$,'reader votes');
+select is((select votes from public.poll_results('b3000000-0000-0000-0000-000000000001')),1::bigint,'reader count includes own compatible vote');
+select throws_ok($$select public.vote_poll('b3000000-0000-0000-0000-000000000001','b3100000-0000-0000-0000-000000000001')$$,'23505',null,'double vote rejected');
+select throws_ok($$select public.close_poll('b3000000-0000-0000-0000-000000000001')$$,'42501','Unavailable','noncreator cannot close');
+select throws_ok($$insert into public.poll_votes(poll_id,option_id,user_id,show_id,voter_episode) values('b3000000-0000-0000-0000-000000000001','b3100000-0000-0000-0000-000000000001',auth.uid(),'5e000000-0000-0000-0000-000000000001',0)$$,'42501',null,'client cannot forge progress snapshot');
+reset role;
+select is((select row(voter_episode,voter_seconds)::text from public.poll_votes where user_id='a0000000-0000-0000-0000-000000000001'),'(3,1390)','DB snapshots partial progress');
+select ok((select voter_episode=10 and voter_seconds is null from public.poll_votes where user_id='a0000000-0000-0000-0000-000000000003'),'completed episode snapshot is whole episode');
+select is((select count(*) from ((select * from public.viewer_progress except select * from progress_before) union all (select * from progress_before except select * from public.viewer_progress)) d),0::bigint,'voting leaves every progress field unchanged');
+-- Subsequent voter progress changes do not rewrite historical vote boundaries.
+update public.viewer_progress set episode_order=10,episode_completed=true where user_id='a0000000-0000-0000-0000-000000000001';
+set local role authenticated;
+select is((select sum(votes) from public.poll_results('b3000000-0000-0000-0000-000000000001')),2::numeric,'reader catches up and may now count ahead vote');
+reset role;
+update public.viewer_progress p set episode_order=b.episode_order,episode_completed=b.episode_completed from progress_before b where p.user_id=b.user_id and p.show_id=b.show_id;
+set local role authenticated;
+insert into public.blocks(blocker_id,blocked_id) values(auth.uid(),'a0000000-0000-0000-0000-000000000003');
+select is((select count(*) from public.polls),0::bigint,'viewer block hides polls');
+select is((select count(*) from public.poll_options),0::bigint,'viewer block hides child options');
+select is((select count(*) from public.poll_results('b3000000-0000-0000-0000-000000000001')),0::bigint,'viewer block hides results');
+delete from public.blocks where blocker_id=auth.uid();
+reset role;
+insert into public.blocks(blocker_id,blocked_id) values('a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select is((select sum(votes) from public.poll_results('b3000000-0000-0000-0000-000000000001')),1::numeric,'blocked voter does not influence otherwise visible results');
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select is((select count(*) from public.polls),0::bigint,'author block hides polls in reverse direction');
+select throws_ok($$select public.vote_poll('b3000000-0000-0000-0000-000000000001','b3100000-0000-0000-0000-000000000001')$$,'42501','Unavailable','block prevents interaction');
+reset role;
+delete from public.blocks where blocker_id='a0000000-0000-0000-0000-000000000003';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select lives_ok($$select public.close_poll('b3000000-0000-0000-0000-000000000001')$$,'creator closes poll');
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select throws_ok($$select public.vote_poll('b3000000-0000-0000-0000-000000000001','b3100000-0000-0000-0000-000000000001')$$,'42501','Unavailable','closed poll rejects votes');
+select lives_ok($$select public.create_poll('e9000000-0000-0000-0000-000000000001',null,'Did you enjoy this episode?','[{"label":"Yes","episode":1},{"label":"No","episode":1}]')$$,'signed-in viewer creates episode poll');
+select lives_ok($$select public.create_poll('e9000000-0000-0000-0000-000000000001',null,'Ruby wins','[{"label":"Yes","episode":1},{"label":"Ruby leaves","episode":5}]')$$,'uncertain text submitted');
+reset role;
+select is((select status::text from public.polls where title='Ruby wins'),'quarantined','uncertain title quarantined');
+select is((select status::text from public.poll_options where label='Ruby leaves'),'quarantined','uncertain option quarantined');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000002',true);
+select is((select count(*) from public.polls),0::bigint,'not started reader receives no episode poll');
+select throws_ok($$select public.create_poll('e9000000-0000-0000-0000-000000000001',null,'What do you think?','[{"label":"Yes","episode":1},{"label":"No","episode":1}]')$$,'42501','Unavailable','creation never bypasses saved progress');
+reset role;
+-- Serialized rate limit: two creations above plus these three exhaust five/hour.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select lives_ok($$select public.create_poll('e9000000-0000-0000-0000-000000000001',null,'What do you think?','[{"label":"Yes","episode":1},{"label":"No","episode":1}]') from generate_series(1,3)$$,'five creations allowed');
+select throws_ok($$select public.create_poll('e9000000-0000-0000-0000-000000000001',null,'What do you think?','[{"label":"Yes","episode":1},{"label":"No","episode":1}]')$$,'23514','Poll creation limit reached','sixth creation rate limited');
+reset role;
+insert into public.events(id,host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status) values
+ ('b3200000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000003','e9000000-0000-0000-0000-000000000001','Private party',now(),'UTC','private','published');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000002',true);
+select throws_ok($$select public.create_poll(null,'b3200000-0000-0000-0000-000000000001','What do you think?','[{"label":"Yes","episode":1},{"label":"No","episode":1}]')$$,'42501','Unavailable','nonhost cannot create room poll');
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select lives_ok($$select public.create_poll(null,'b3200000-0000-0000-0000-000000000001','What do you think?','[{"label":"Yes","episode":1},{"label":"No","episode":1}]')$$,'host creates room poll');
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select is((select count(*) from public.polls where event_id='b3200000-0000-0000-0000-000000000001'),0::bigint,'private room poll cannot be discovered');
+select is((select count(*) from public.poll_options o where o.poll_id not in (select id from public.polls)),0::bigint,'private room options do not leak');
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000004',true);
+select lives_ok($$select public.close_poll('b3000000-0000-0000-0000-000000000002')$$,'moderator closes poll');
+reset role;
+select * from finish();
+rollback;

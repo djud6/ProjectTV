@@ -128,3 +128,17 @@ screening stays `pending` or `quarantined`.
   It is a no-op until A7 adds the table, so B can instrument now.
 - Event names: `signup`, `progress_set`, `comment_created`, `report_created` (A) and
   `event_created`, `rsvp`, `room_joined`, `chat_sent`, `poll_voted`, `follow` (B).
+
+## 10. Polls (B owns) - implemented; database validation pending
+
+`polls` are scoped to exactly one episode or event; options each carry contract 1 columns.
+B3 uses whole-episode boundaries, including in rooms, and never writes viewer_progress.
+`create_poll` is authenticated (episode: any viewer with sufficient progress; room: event host),
+limited to five creations per rolling hour, and screens text in the database. Arbitrary text stays
+quarantined until A4; only exact generic prompts/answers pass the local conservative screener.
+`vote_poll(p_poll, p_option)` snapshots saved progress in the database, with null seconds for a
+completed episode. Unique (poll_id,user_id) prevents repeat votes. Raw poll_votes have no API grants.
+`poll_results(poll_id)` is the only result surface: published, SceneLock-safe options only, counting
+only recorded voter boundaries the reader can view via scenelock_can_view, with two-way blocking.
+`close_poll(p_poll)` permits the author, event host or moderator and serializes against voting.
+A can render `EpisodePolls` as documented in handoffs. This addition needs A's shared-contract review.

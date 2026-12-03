@@ -56,3 +56,15 @@ against sends. Load testing awaits the founder's concurrency N.
 - [ ] Email provider for reminders (or in-app only for the beta).
 - [ ] Ownership/equity/IP assignment between the founders, documented before outside users join.
 - [ ] Trademark/domain check on "SceneTalk".
+
+### B3 polls (2026-11-01, Workstream B)
+Vote-time saved progress is recorded by the database, never accepted from a client. Completed
+episodes snapshot as whole-episode boundaries; partial progress retains edition and seconds.
+Counts are computed only through poll_results and exclude votes beyond the reader's progress,
+hidden options and blocked voters. Votes are immutable and raw records are not API-readable.
+Creation and closing serialize with per-user/poll locks; limit is five polls per rolling hour.
+Polls use saved progress in rooms, since the room-position exception covers chat only. Initial
+poll/option boundaries are whole episodes. Pending is the schema default; the provisional screener
+publishes only exact generic text and quarantines all uncertainty until A4 merges. The same rule
+is enforced in the DB so direct RPC clients cannot self-publish. No A screener code was copied.
+Docker unavailable: migration, pgTAP and generated types need validation on another checkout.
