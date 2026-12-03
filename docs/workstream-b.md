@@ -43,8 +43,7 @@ or a stub until then. Each task is done when its acceptance check passes and has
 - **Accept:** a host schedules, shares a link, and an invitee RSVPs from a phone browser.
 
 B1 validation: `npm run check` covers schemas and pure helpers. The pgTAP suite in
-`supabase/tests/events_test.sql` is written but **unrun: Docker is unavailable**.
-Phone-browser acceptance and live database integration remain unverified.
+`supabase/tests/events_test.sql` passes (2026-12-02). Phone-browser acceptance remains unverified.
 
 ## B2. Rooms & live chat
 
@@ -69,8 +68,7 @@ Phone-browser acceptance and live database integration remain unverified.
   receives later messages.
 
 B2 validation: `npm run check` covers server-input validation; SQL leak and control tests in
-`supabase/tests/rooms_test.sql` are written but **unrun: Docker is unavailable**. Database
-type generation, private Presence authorization, multi-client delivery/reconnect and browser
+`supabase/tests/rooms_test.sql` pass (2026-12-02). Private Presence authorization, multi-client delivery/reconnect and browser
 acceptance remain unverified. Load testing awaits the founder's N.
 
 ## B3. Polls
@@ -86,9 +84,9 @@ acceptance remain unverified. Load testing awaits the founder's N.
 - **Accept:** PRD test 5.
 
 B3 validation: unit/schema checks and SQL regression tests cover polling and PRD test 5.
-The pgTAP suite is **unrun: Docker is unavailable**. Live migration/RLS/RPC behavior, generated
-database types and browser acceptance remain unverified. Free text is conservatively quarantined
-until A4 screening integration; exact generic text can publish.
+`supabase/tests/polls_test.sql` passes (2026-12-02); browser acceptance remains unverified. Free
+text is conservatively quarantined until polls switch to A's screener (see handoffs); exact
+generic text can publish.
 
 ## B4. Social: follows, creator pages, Watch With Me
 

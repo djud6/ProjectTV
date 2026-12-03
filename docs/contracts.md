@@ -98,7 +98,7 @@ screening stays `pending` or `quarantined`.
 
 ### A5 policy integration (2026-11-01)
 
-`20261101170000_a_reports.sql` implements the backend. DB tests are written but unrun (no Docker).
+`20261101170000_a_reports.sql` implements the backend. B's targets are registered in `20261202120000_b_moderation_targets.sql`.
 Content owners must register after creating their table and its base SceneLock/author policies:
 
 ```sql

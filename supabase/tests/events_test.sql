@@ -73,7 +73,7 @@ select lives_ok($$update public.events set status='pending',title='Edited title'
  where id='b1000000-0000-0000-0000-000000000001'$$,'host can re-pend a published event');
 select results_eq($$select spoiler_episode,spoiler_seconds,spoiler_edition_id from public.events
  where id='b1000000-0000-0000-0000-000000000001'$$,
- $$values(3,42,'ed000000-0000-0000-0000-000000000001'::uuid)$$,'lifecycle and text edits preserve moderator boundary');
+ $$select 3,42,'ed000000-0000-0000-0000-000000000001'::uuid$$,'lifecycle and text edits preserve moderator boundary');
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000002',true);
 select is((select count(*) from public.events where title='Moderator public'),0::bigint,'pending public event hidden from guests');
 reset role;

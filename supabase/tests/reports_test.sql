@@ -73,11 +73,11 @@ delete from public.blocks where blocker_id=auth.uid();
 insert into public.reports(target_type,target_id,kind)
 select 'a5_fixture',('a5000000-0000-4000-8001-' || lpad(i::text,12,'0'))::uuid,'spam'
 from generate_series(1,9) i;
-select throws_ok($insert into public.reports(target_type,target_id,kind) values('a5_fixture','a5000000-0000-4000-8001-000000000010','spam')$,'P0001','report_rate_limited','eleventh report rejected by database');
+select throws_ok($$insert into public.reports(target_type,target_id,kind) values('a5_fixture','a5000000-0000-4000-8001-000000000010','spam')$$,'P0001','report_rate_limited','eleventh report rejected by database');
 select set_config('request.jwt.claim.sub','a5000000-0000-4000-8000-000000000005',true);
-select lives_ok($select public.moderate_content('a5_fixture','a5000000-0000-4000-8000-000000000020','restore','Appeal accepted')$,'moderator restores');
-select lives_ok($select public.moderate_content('a5_fixture','a5000000-0000-4000-8000-000000000020','reclassify','Show-level correction',0)$,'moderator reclassifies boundary');
-select lives_ok($select public.moderate_content('a5_fixture','a5000000-0000-4000-8000-000000000020','warn','Please follow the guidelines')$,'moderator warning');
+select lives_ok($$select public.moderate_content('a5_fixture','a5000000-0000-4000-8000-000000000020','restore','Appeal accepted')$$,'moderator restores');
+select lives_ok($$select public.moderate_content('a5_fixture','a5000000-0000-4000-8000-000000000020','reclassify','Show-level correction',0)$$,'moderator reclassifies boundary');
+select lives_ok($$select public.moderate_content('a5_fixture','a5000000-0000-4000-8000-000000000020','warn','Please follow the guidelines')$$,'moderator warning');
 select is((select count(*)::int from public.audit_events where target_type='a5_fixture' and action in ('content.restore','content.reclassify','content.warn')),3,'restore, reclassification and warning audited');
 select is((select status from public.moderation_appeals where target_type='a5_fixture'),'resolved','appeal resolved by moderator');
 select set_config('request.jwt.claim.sub','a5000000-0000-4000-8000-000000000001',true);
@@ -92,7 +92,7 @@ update public.profiles set suspended_until=now()-interval '1 second' where id='a
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a5000000-0000-4000-8000-000000000004',true);
 select ok(not public.is_suspended(auth.uid()),'expired suspension no longer applies');
-select lives_ok($insert into public.a5_fixture(id,author_id,show_id) values('a5000000-0000-4000-8000-000000000022',auth.uid(),'a5000000-0000-4000-8000-000000000010')$,'posting allowed after suspension expires');
+select lives_ok($$insert into public.a5_fixture(id,author_id,show_id) values('a5000000-0000-4000-8000-000000000022',auth.uid(),'a5000000-0000-4000-8000-000000000010')$$,'posting allowed after suspension expires');
 select ok(
   (select count(*) from pg_policies where schemaname='public' and tablename='comments'
    and policyname in ('moderation_hides','moderation_suspension','moderation_suspension_update')) = 3,

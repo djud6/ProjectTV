@@ -43,7 +43,7 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 
 - [x] Show page `/shows/[slug]`: seasons and episodes in `episode_order`. **Episode titles past the
       viewer's progress are hidden** (show the `display_code` only). Enforced in the DB: `episodes.title`
-      is not granted to API roles; titles come from `visible_episode_titles(show)` (pgTAP unrun).
+      is not granted to API roles; titles come from `visible_episode_titles(show)`.
 - [x] Admin catalog tooling (moderator/admin only): create/edit shows, editions, seasons, episodes,
       with a source/attribution field. A CSV/JSON import script is fine for the beta.
 - [x] `setProgress` Server Action + `<ProgressPrompt>` component (contract §3) ⇢ B
@@ -55,7 +55,7 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 ## A3. Discussions
 
 - [x] `comments` table per contract §1, plus `episode_id`, optional `scene_seconds`, `parent_id`,
-      `body`, `edited_at`; RLS policies; rate limit on insert (pgTAP unrun)
+      `body`, `edited_at`; RLS policies; rate limit on insert
 - [x] Episode discussion page: thread list for the episode, optional timestamp anchor ("at 23:10"),
       replies (inherit boundary), sort by time-in-episode / newest. `/shows/[slug]/e/[order]`
 - [x] Author can raise the boundary ("contains spoilers up to E7"). At post time in the UI;
@@ -90,7 +90,7 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 - [x] Suspended users can't post (RLS or insert check)
 - **Accept:** PRD tests 7 and 10; a "report spoiler" hides the item for the reporter immediately.
 
-A5 integration: A3/B must call `public.register_moderation_target` after their content tables exist; see contract 5. pgTAP is written but unrun without Docker. Removed-content pages can mount `AppealForm`. Cross-workstream contract changes require the other developer's review.
+A5 integration: content tables are registered with `public.register_moderation_target` (comments in A5, B's tables in `20261202120000_b_moderation_targets.sql`); see contract 5. Removed-content pages can mount `AppealForm`. Cross-workstream contract changes require the other developer's review.
 
 ## A6. Search & previews
 
