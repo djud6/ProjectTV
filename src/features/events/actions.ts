@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { screenComment } from "@/features/discussions/screen";
 import { track } from "@/lib/analytics/track";
 import { eventId, eventInput, rescheduleInput, rsvpInput } from "./schema";
 
@@ -13,6 +14,27 @@ async function session() {
 function refresh(id: string) {
  revalidatePath("/events"); revalidatePath(`/events/${id}`);
 }
+async function screenEvent(id: string) {
+ const admin = createServiceClient();
+ const { data: event, error: eventError } = await admin.from("events")
+  .select("title,description,show_id,spoiler_episode")
+  .eq("id", id).eq("status", "pending").maybeSingle();
+ if (eventError || !event) return;
+
+ const { data: episodes, error: episodeError } = await admin.from("episodes")
+  .select("episode_order,display_code,season_id").eq("show_id", event.show_id);
+ if (episodeError || !episodes?.length) return;
+
+ const verdict = screenComment(
+  event.title + "\n" + event.description,
+  event.spoiler_episode,
+  episodes.map(ep => ({ order: ep.episode_order, code: ep.display_code, seasonId: ep.season_id })),
+ );
+ // A concurrent edit or moderation change can invalidate the screened text or boundary.
+ await admin.from("events").update({ status: verdict.action === "publish" ? "published" : "quarantined" })
+  .eq("id", id).eq("status", "pending").eq("title", event.title).eq("description", event.description)
+  .eq("show_id", event.show_id).eq("spoiler_episode", event.spoiler_episode);
+}
 export async function createEvent(input: unknown) {
  const p = eventInput.parse(input);
  const { db, user } = await session();
@@ -20,9 +42,10 @@ export async function createEvent(input: unknown) {
   host_id: user.id, author_id: user.id, episode_id: p.episodeId,
   title: p.title, description: p.description, starts_at: p.startsAt,
   host_time_zone: p.hostTimeZone, visibility: p.visibility, capacity: p.capacity,
-  spoiler_mode: p.spoilerMode, status: "published",
+  spoiler_mode: p.spoilerMode, status: "pending",
  }).select("id").single();
  if (error || !data) throw new Error("Unable to create event. Public hosts need creator approval.");
+ await screenEvent(data.id);
  await track("event_created", { eventId: data.id });
  refresh(data.id); return data.id as string;
 }
@@ -31,9 +54,10 @@ export async function editEvent(id: unknown, input: unknown) {
  const { db, user } = await session();
  const { data, error } = await db.from("events").update({
   title: p.title, description: p.description, starts_at: p.startsAt,
-  host_time_zone: p.hostTimeZone, visibility: p.visibility, capacity: p.capacity, spoiler_mode: p.spoilerMode,
+  host_time_zone: p.hostTimeZone, visibility: p.visibility, capacity: p.capacity, spoiler_mode: p.spoilerMode, status: "pending",
  }).eq("id", key).eq("host_id", user.id).eq("episode_id", p.episodeId).select("id").single();
  if (error || !data) throw new Error("Unable to edit event.");
+ await screenEvent(key);
  refresh(key);
 }
 export async function cancelEvent(id: unknown) {
@@ -43,9 +67,11 @@ export async function cancelEvent(id: unknown) {
 }
 export async function rescheduleEvent(input: unknown) {
  const p = rescheduleInput.parse(input); const { db, user } = await session();
- const { error, data } = await db.from("events").update({ starts_at: p.startsAt, host_time_zone: p.hostTimeZone })
+ const { error, data } = await db.from("events").update({ starts_at: p.startsAt, host_time_zone: p.hostTimeZone, status: "pending" })
   .eq("id", p.id).eq("host_id", user.id).select("id").single();
- if (error || !data) throw new Error("Unable to reschedule event."); refresh(p.id);
+ if (error || !data) throw new Error("Unable to reschedule event.");
+ await screenEvent(p.id);
+ refresh(p.id);
 }
 export async function rsvp(input: unknown) {
  const p = rsvpInput.parse(input); const { db } = await session();

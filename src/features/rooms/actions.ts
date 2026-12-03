@@ -1,7 +1,7 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
 import { track } from "@/lib/analytics/track";
-import { chatInput, hostInput, roomId } from "./schema";
+import { acceptPositionInput, chatInput, hostInput, roomId } from "./schema";
 
 async function session() {
  const db = await createClient();
@@ -21,9 +21,13 @@ export async function leaveRoom(input: unknown) {
  if (error) throw new Error("Unable to leave room.");
 }
 export async function acceptPosition(input: unknown) {
- const id = roomId.parse(input); const db = await session();
- const { error } = await db.rpc("accept_room_position", { p_event: id });
- if (error) throw new Error("Unable to accept position.");
+ const p = acceptPositionInput.parse(input); const db = await session();
+ const { error } = await db.rpc("accept_room_position", {
+  p_event: p.eventId, p_episode: p.episode, p_seconds: p.seconds, p_edition: p.editionId,
+ });
+ if (error?.code === "PT409") return "moved";
+ if (error) return "unavailable";
+ return "accepted";
 }
 export async function sendChat(input: unknown) {
  const p = chatInput.parse(input); const db = await session();

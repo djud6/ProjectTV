@@ -23,6 +23,7 @@ a decision, strike it through and add the new one; don't delete history.
 | 2026-11-01 | B: Private events are readable by host/moderators, or SceneLock-safe unblocked RSVP members. Authenticated invite holders use `event_by_invite`; tokens are excluded from ordinary column grants and only hosts can retrieve them. `rsvp_event` checks token/membership, publication, SceneLock and two-way blocking under a row lock. | No private discovery or token enumeration; invite access never bypasses progress or blocks. RSVP membership persists after following an invite; capacity is serialized. RSVP is not attendance. |
 | 2026-11-01 | B: Until A4, events insert as published at their episode's whole-episode boundary. Rewatch events have a warning and are excluded from the public calendar. | Implements the provisional B1 contract without advancing user progress or mixing rewatches into protected feeds. |
 | 2026-11-01 (founder) | In first-watch rooms, an explicitly accepted room position acts as the viewer's progress for that room's chat only; saved progress never changes. Events are visible from the previous episode. | Explicit room consent enables first-watch parties. Supersedes the saved-progress restriction in the original B2 note below. |
+| 2026-12-02 (integration review) | Apply A's comment screener to pending event text. Previously published events return to pending and can be screened by saving them again. | Events open to viewers one episode early and older rows had no screening guarantee. |
 
 ## Design notes
 

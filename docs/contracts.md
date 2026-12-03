@@ -36,8 +36,12 @@ Founder-approved room exception (2026-11-01): first-watch `chat_messages` SELECT
 `room_accepted(...)` instead of saved-progress `scenelock_visible(...)`, with active `room_access`,
 two-way blocking and published/own-pending/moderator status checks. Rewatch chat still requires
 saved-progress SceneLock. This exception is room-only: no chat feeds, search or notifications.
-Events use the previous whole episode boundary; episode 1 is show-level. Joining never accepts,
-and accepting never writes saved progress. See `20261101185000_b_room_progress.sql`.
+Events start at the previous whole episode boundary (show-level for episode 1). Host writes
+enter as pending, then the server screens the saved title and description against the event's
+boundary before publishing or quarantining them. Moderators can reclassify event text independently
+of chat, and only moderators can restore quarantined or removed events. Joining never accepts,
+and accepting never writes saved progress. Consent must match the displayed episode, seconds, and
+edition. A position mismatch requires fresh consent. The first chat message pins the spoiler mode. See `20261101185000_b_room_progress.sql`.
 
 Content that needs no review may be inserted as `published` by server code. Content that fails
 screening stays `pending` or `quarantined`.

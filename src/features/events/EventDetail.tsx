@@ -9,7 +9,7 @@ import { EventControls } from "./EventControls";
 export async function EventDetail({ id, token }: { id?: string; token?: string }) {
  if (!eventId.safeParse(token ?? id).success) notFound();
  const db=await createClient(); const { data: { user } }=await db.auth.getUser();
- if (!user) redirect("/sign-in");
+ if (!user) redirect(token ? `/sign-in?next=${encodeURIComponent(`/events/invite/${token}`)}` : "/sign-in");
  const result=token ? await db.rpc("event_by_invite", { p_token: token }).maybeSingle()
   : await db.from("events").select(eventColumns).eq("id", id!).maybeSingle();
  if (result.error) throw new Error("Unable to load event.");
@@ -23,6 +23,9 @@ export async function EventDetail({ id, token }: { id?: string; token?: string }
  const { data: invite } = host ? await db.rpc("host_event_token", { p_event: event.id }) : { data: null };
  return <section className="grid gap-4"><p>{episode?.display_code}</p><h1 className="text-2xl font-bold">{event.title}</h1>
  <Badge>{event.event_status}</Badge>
+ {host && event.status === "pending" && <p>This event is awaiting screening. Save it again to retry screening.</p>}
+ {host && event.status === "quarantined" && <p>This event is hidden pending moderator review.</p>}
+ {host && event.status === "removed" && <p>This event was removed.</p>}
  {event.spoiler_mode==="rewatch" && <Card role="alert">Rewatch: discussion may spoil the entire episode. Rewatch events are excluded from protected feeds.</Card>}
  <p className="whitespace-pre-wrap">{event.description}</p><EventTime value={event.starts_at}/>
  <p>Host time zone: {event.host_time_zone}. Capacity: {event.capacity ?? "unlimited"}.</p>

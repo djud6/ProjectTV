@@ -2,6 +2,12 @@ import { z } from "zod";
 
 export const roomId = z.string().uuid();
 export const chatInput = z.object({ eventId: roomId, body: z.string().trim().min(1).max(2000) });
+export const acceptPositionInput = z.object({
+ eventId: roomId,
+ episode: z.number().int().min(1).max(2147483647),
+ seconds: z.number().int().min(0).max(2147483647),
+ editionId: roomId.nullable(),
+});
 export const hostInput = z.object({
  eventId: roomId,
  action: z.enum(["mute", "remove", "ban", "pause", "resume", "close", "position"]),

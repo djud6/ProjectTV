@@ -1,0 +1,73 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createEvent, editEvent, rescheduleEvent } from "./actions";
+
+const { createClient, createServiceClient } = vi.hoisted(() => ({
+ createClient: vi.fn(), createServiceClient: vi.fn(),
+}));
+vi.mock("@/lib/supabase/server", () => ({ createClient, createServiceClient }));
+vi.mock("@/lib/analytics/track", () => ({ track: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+
+const id = "b1000000-0000-0000-0000-000000000001";
+const input = {
+ episodeId: "e9000000-0000-0000-0000-000000000002",
+ title: "Watch party", description: "Join us tonight", startsAt: "2026-12-02T20:00:00Z",
+ hostTimeZone: "UTC", visibility: "private", capacity: null, spoilerMode: "first_watch",
+};
+const saved = { title: input.title, description: input.description, show_id: "show", spoiler_episode: 1 };
+const episodes = [
+ { episode_order: 1, display_code: "S1E1", season_id: "season" },
+ { episode_order: 2, display_code: "S1E2", season_id: "season" },
+];
+
+function setup(event = saved, catalog = { data: episodes, error: null as Error | null }) {
+ const write = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), single: vi.fn().mockResolvedValue({ data: { id } }) };
+ const client = { insert: vi.fn().mockReturnValue(write), update: vi.fn().mockReturnValue(write) };
+ createClient.mockResolvedValue({ auth: { getUser: async () => ({ data: { user: { id: "host" } } }) }, from: () => client });
+ const row = { eq: vi.fn().mockReturnThis(), maybeSingle: vi.fn().mockResolvedValue({ data: event }) };
+ const status = { eq: vi.fn().mockReturnThis() };
+ const admin = { select: vi.fn().mockReturnValue(row), update: vi.fn().mockReturnValue(status) };
+ createServiceClient.mockReturnValue({
+  from: (table: string) => table === "events" ? admin : { select: () => ({ eq: vi.fn().mockResolvedValue(catalog) }) },
+ });
+ return { client, write, row, admin, status };
+}
+
+describe("event screening", () => {
+ beforeEach(() => vi.resetAllMocks());
+
+ it("inserts as pending and publishes only the exact screened text and boundary", async () => {
+  const { client, admin, status } = setup();
+  await expect(createEvent(input)).resolves.toBe(id);
+  expect(client.insert).toHaveBeenCalledWith(expect.objectContaining({ status: "pending" }));
+  expect(admin.update).toHaveBeenCalledWith({ status: "published" });
+  expect(status.eq.mock.calls).toEqual([
+   ["id", id], ["status", "pending"], ["title", saved.title], ["description", saved.description],
+   ["show_id", saved.show_id], ["spoiler_episode", 1],
+  ]);
+ });
+
+ it.each([{ title: "S1E2 recap" }, { description: "Discuss who was eliminated" }])(
+  "quarantines an edited event with spoiler text in %o",
+  async (text) => {
+   const { client, admin } = setup({ ...saved, ...text });
+   await editEvent(id, { ...input, ...text });
+   expect(client.update).toHaveBeenCalledWith(expect.objectContaining({ status: "pending" }));
+   expect(admin.update).toHaveBeenCalledWith({ status: "quarantined" });
+  },
+ );
+
+ it("leaves a rescheduled event pending when the catalog is unavailable", async () => {
+  const { client, admin } = setup(saved, { data: [], error: new Error("Unavailable") });
+  await rescheduleEvent({ ...input, id });
+  expect(client.update).toHaveBeenCalledWith(expect.objectContaining({ status: "pending" }));
+  expect(admin.update).not.toHaveBeenCalled();
+ });
+
+ it("skips service publication when the edit was rejected by RLS", async () => {
+  const { write } = setup();
+  write.single.mockResolvedValue({ data: null });
+  await expect(editEvent(id, input)).rejects.toThrow("Unable to edit event.");
+  expect(createServiceClient).not.toHaveBeenCalled();
+ });
+});

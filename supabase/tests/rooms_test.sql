@@ -2,6 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
+select ok(to_regprocedure('public.accept_room_position(uuid)') is null,'legacy RPC cannot accept an undisplayed position');
 update public.profiles set role='creator' where id='a0000000-0000-0000-0000-000000000003';
 insert into public.events(id,host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status)
 values('b3000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000003',
@@ -12,7 +13,7 @@ select lives_ok($$select public.join_room('b3000000-0000-0000-0000-000000000001'
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
 select lives_ok($$select public.join_room('b3000000-0000-0000-0000-000000000001')$$,'viewer joins explicitly');
 select is((select episode_order from public.viewer_progress where user_id=auth.uid()),3,'joining does not advance progress');
-select public.accept_room_position('b3000000-0000-0000-0000-000000000001');
+select public.accept_room_position('b3000000-0000-0000-0000-000000000001',3,0,null);
 select lives_ok($$insert into public.chat_messages(event_id,body) values('b3000000-0000-0000-0000-000000000001','early')$$,'participant sends');
 select is((select count(*) from public.chat_messages where body='early'),1::bigint,'accepted early message visible');
 select throws_ok($$insert into public.chat_messages(event_id,body) values('b3000000-0000-0000-0000-000000000001','too fast')$$,'23514','Slow down','one second rate limit');
@@ -20,7 +21,7 @@ select throws_ok($$select public.room_host_action('b3000000-0000-0000-0000-00000
 select throws_ok($$update public.events set room_seconds=500 where id='b3000000-0000-0000-0000-000000000001'$$,'42501',null,'position cannot be forged directly');
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
 select lives_ok($$select public.room_host_action('b3000000-0000-0000-0000-000000000001','position',null,1500,'ed000000-0000-0000-0000-000000000001',3)$$,'host advances position');
-select public.accept_room_position('b3000000-0000-0000-0000-000000000001');
+select public.accept_room_position('b3000000-0000-0000-0000-000000000001',3,1500,'ed000000-0000-0000-0000-000000000001');
 -- Grant forged boundary input only within this rolled-back test: even if a grant regresses,
 -- the trigger must overwrite it (production only grants event_id/body).
 reset role;
@@ -36,7 +37,12 @@ select is((select count(*) from public.chat_messages where body='later'),0::bigi
 update public.viewer_progress set position_seconds=1600 where user_id=auth.uid();
 select is((select count(*) from public.chat_messages where body='later'),0::bigint,'saved progress alone cannot bypass unaccepted room position');
 update public.viewer_progress set position_seconds=1390 where user_id=auth.uid();
-select lives_ok($$select public.accept_room_position('b3000000-0000-0000-0000-000000000001')$$,'room opt-in explicit');
+select throws_ok($$select public.accept_room_position('b3000000-0000-0000-0000-000000000001',3,0,null)$$,'PT409','Room position changed','stale consent rejected');
+select throws_ok($$select public.accept_room_position('b3000000-0000-0000-0000-000000000001',3,0,'ed000000-0000-0000-0000-000000000001')$$,'PT409','Room position changed','seconds mismatch rejected');
+select throws_ok($$select public.accept_room_position('b3000000-0000-0000-0000-000000000001',3,1500,null)$$,'PT409','Room position changed','edition mismatch rejected');
+select throws_ok($$select public.accept_room_position('b3000000-0000-0000-0000-000000000001',2,1500,'ed000000-0000-0000-0000-000000000001')$$,'PT409','Room position changed','episode mismatch rejected');
+select is((select count(*) from public.chat_messages where body='later'),0::bigint,'rejected consent does not unlock later chat');
+select lives_ok($$select public.accept_room_position('b3000000-0000-0000-0000-000000000001',3,1500,'ed000000-0000-0000-0000-000000000001')$$,'room opt-in explicit');
 select is((select count(*) from public.chat_messages where body='later'),1::bigint,'explicit opt-in unlocks first-watch chat beyond saved progress');
 select is((select position_seconds from public.viewer_progress where user_id=auth.uid()),1390,'opt-in does not change saved progress');
 -- With explicit saved progress, still require accepted position; existing accepted position now suffices.
@@ -100,13 +106,21 @@ update public.chat_messages set created_at=clock_timestamp()-interval '2 minutes
 insert into public.events(id,host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status,spoiler_mode)
 values('b3000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000003',
  'a0000000-0000-0000-0000-000000000003','e9000000-0000-0000-0000-000000000001','Rewatch',now(),'UTC','public','published','rewatch');
+update public.events set spoiler_episode=1,spoiler_seconds=42,spoiler_edition_id='ed000000-0000-0000-0000-000000000001'
+ where id='b3000000-0000-0000-0000-000000000002';
 set local role authenticated;
 select public.join_room('b3000000-0000-0000-0000-000000000002');
 select public.room_host_action('b3000000-0000-0000-0000-000000000002','position',null,1500,'ed000000-0000-0000-0000-000000000001',1);
-select public.accept_room_position('b3000000-0000-0000-0000-000000000002');
+select public.accept_room_position('b3000000-0000-0000-0000-000000000002',1,1500,'ed000000-0000-0000-0000-000000000001');
 select lives_ok($$insert into public.chat_messages(event_id,body) values('b3000000-0000-0000-0000-000000000002','rewatch boundary')$$,'rewatch message sends');
 select is((select spoiler_episode from public.chat_messages where body='rewatch boundary'),1,'rewatch uses event episode rather than room episode');
-select ok((select spoiler_seconds is null from public.chat_messages where body='rewatch boundary'),'rewatch retains whole episode boundary');
+select ok((select spoiler_seconds is null from public.chat_messages where body='rewatch boundary'),'rewatch retains whole episode boundary after event reclassification');
+reset role;
+update public.chat_messages set status='removed' where body='rewatch boundary';
+set local role authenticated;
+select is((select count(*) from public.chat_messages where body='rewatch boundary'),0::bigint,'host cannot see removed message');
+select throws_ok($$update public.events set status='pending',spoiler_mode='first_watch'
+ where id='b3000000-0000-0000-0000-000000000002'$$,'22023','Spoiler mode cannot change after chat starts','even removed chat pins rewatch gating');
 reset role;
 select ok(exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and tablename='chat_messages'),'chat enabled for Postgres Changes');
 
@@ -142,14 +156,14 @@ select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003'
 select public.room_host_action('b4000000-0000-0000-0000-000000000001','position',null,600,null,5);
 select throws_ok($$select public.room_host_action('b4000000-0000-0000-0000-000000000001','position',null,0,null,6)$$,'22023','Invalid position','host cannot move past event episode');
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
-select public.accept_room_position('b4000000-0000-0000-0000-000000000001');
+select public.accept_room_position('b4000000-0000-0000-0000-000000000001',5,600,null);
 select is((select count(*) from public.chat_messages where body='first watch 600'),1::bigint,'accepted E5 10:00 reads 10:00');
 select is((select count(*) from public.chat_messages where body='first watch 900'),0::bigint,'accepted E5 10:00 cannot read 15:00');
 select is((select episode_order from public.viewer_progress where user_id=auth.uid()),4,'accept keeps saved episode');
 select is((select position_seconds from public.viewer_progress where user_id=auth.uid()),0,'accept keeps saved seconds');
 select ok((select episode_completed from public.viewer_progress where user_id=auth.uid()),'accept keeps saved completion');
 select public.join_room('b4000000-0000-0000-0000-000000000003');
-select public.accept_room_position('b4000000-0000-0000-0000-000000000003');
+select public.accept_room_position('b4000000-0000-0000-0000-000000000003',5,0,null);
 select is((select count(*) from public.chat_messages where body='rewatch E5'),0::bigint,'rewatch acceptance cannot bypass saved progress');
 update public.viewer_progress set episode_order=5,episode_completed=true where user_id=auth.uid();
 select is((select count(*) from public.chat_messages where body='rewatch E5'),1::bigint,'rewatch visible once saved episode is completed');

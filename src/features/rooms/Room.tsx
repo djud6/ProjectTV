@@ -79,6 +79,8 @@ export function Room({ id, userId, host, showId, label, episode, rewatch, editio
    catch (e) { setError(e instanceof Error ? e.message : "Unable to complete action."); }
   });
  }
+ const editionName = editions.find(edition => edition.id === room?.room_edition_id)?.name;
+ const position = room && `${Math.floor(room.room_seconds / 60)}:${String(room.room_seconds % 60).padStart(2, "0")}`;
  if (room?.event_status === "cancelled") return <h1>Room cancelled</h1>;
  const ended = room?.event_status === "ended";
  if (ended) return <section className="space-y-4"><h1>Room ended</h1>
@@ -88,10 +90,16 @@ export function Room({ id, userId, host, showId, label, episode, rewatch, editio
   <h1 className="text-2xl font-bold">Room · {label}</h1>
   {rewatch && <p>Rewatch: discussion can spoil the whole episode.</p>}
   {error && <p role="alert">{error}</p>}
-  {room && <p>Room position: episode {room.room_episode}, {Math.floor(room.room_seconds / 60)}:{String(room.room_seconds % 60).padStart(2, "0")}. {room.chat_paused && "Chat paused."}</p>}
+  {room && <p>Room position: episode {room.room_episode}, {position}. {editionName && `${editionName}. `} {room.chat_paused && "Chat paused."}</p>}
   {!joined ? <Button disabled={pending || !room} onClick={() => run(() => joinRoom(id))}>Join room</Button> : <>
    <p role="status">{connection}</p>
-   <Button disabled={pending} onClick={() => run(() => acceptPosition(id))}>Show chat up to {room ? `${Math.floor(room.room_seconds / 60)}:${String(room.room_seconds % 60).padStart(2, "0")}` : "current position"} in {label}?</Button>
+   {room && <Button disabled={pending} onClick={() => run(async () => {
+    const result = await acceptPosition({
+     eventId: id, episode: room.room_episode, seconds: room.room_seconds, editionId: room.room_edition_id,
+    });
+    if (result === "moved") setError("The room position changed. Review the updated position before accepting.");
+    if (result === "unavailable") setError("Unable to accept position.");
+   })}>Show chat up to {position} in {label}?</Button>}
    <p className="text-sm">Accepting shows chat up to this position in this room only. Your saved progress never changes. Rewatch chat also requires saved episode completion.</p>
    <Button variant="secondary" disabled={pending} onClick={() => run(() => leaveRoom(id))}>Leave room</Button>
    <details><summary>Present ({people.filter(person => present.includes(person)).length})</summary><ul>{people.filter(person => present.includes(person)).map(person => <li key={person}>{person === userId ? "You" : person}</li>)}</ul></details>

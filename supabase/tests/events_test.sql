@@ -26,8 +26,11 @@ select lives_ok($$select public.rsvp_event('b1000000-0000-0000-0000-000000000003
 select is((select count(*) from public.events where id='b1000000-0000-0000-0000-000000000003'),1::bigint,'RSVP member can reopen detail without token');
 select lives_ok($$select public.rsvp_event('b1000000-0000-0000-0000-000000000003')$$,'duplicate RSVP is idempotent');
 select lives_ok($$select public.rsvp_event('b1000000-0000-0000-0000-000000000001')$$,'public RSVP succeeds');
-select throws_ok($$insert into public.events(host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status) values(auth.uid(),auth.uid(),'e9000000-0000-0000-0000-000000000001','Unauthorized public',now(),'UTC','public','published')$$,'42501',null,'ordinary user cannot create public event');
-select lives_ok($$insert into public.events(host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status) values(auth.uid(),auth.uid(),'e9000000-0000-0000-0000-000000000001','My private',now(),'UTC','private','published')$$,'ordinary user can create private event');
+select throws_ok($$insert into public.events(host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status) values(auth.uid(),auth.uid(),'e9000000-0000-0000-0000-000000000001','Unauthorized public',now(),'UTC','public','pending')$$,'42501',null,'ordinary user cannot create public event');
+select lives_ok($$insert into public.events(host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status) values(auth.uid(),auth.uid(),'e9000000-0000-0000-0000-000000000001','My private',now(),'UTC','private','pending')$$,'ordinary user can create private event');
+select throws_ok($$insert into public.events(host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status)
+ values(auth.uid(),auth.uid(),'e9000000-0000-0000-0000-000000000001','Direct publish',now(),'UTC','private','published')$$,'42501',null,'client private insert cannot self-publish');
+select is((select status::text from public.events where title='My private'),'pending','host can read own pending event');
 select throws_ok($$update public.events set visibility='public' where title='My private'$$,'42501',null,'ordinary user cannot promote private event to public');
 select is((select spoiler_episode from public.events where title='My private'),0,'database assigns previous episode boundary');
 select ok((select spoiler_seconds is null from public.events where title='My private'),'whole episode boundary until screening');
@@ -55,21 +58,43 @@ select is((select count(*) from public.events where id='b1000000-0000-0000-0000-
 select is((select count(*) from public.event_by_invite('b2000000-0000-0000-0000-000000000003')),1::bigint,'fresh viewer can open first episode invite');
 
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000004',true);
-select lives_ok($$insert into public.events(host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status) values(auth.uid(),auth.uid(),'e9000000-0000-0000-0000-000000000001','Moderator public',now(),'UTC','public','published')$$,'moderator can create public events');
+select lives_ok($$insert into public.events(host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status) values(auth.uid(),auth.uid(),'e9000000-0000-0000-0000-000000000001','Moderator public',now(),'UTC','public','pending')$$,'moderator can create public events');
+select is((select count(*) from public.events where title='My private'),1::bigint,'moderator can review a pending event');
+select lives_ok($$select public.moderate_content('event','b1000000-0000-0000-0000-000000000001',
+ 'reclassify','Raise boundary',3,42,'ed000000-0000-0000-0000-000000000001')$$,'moderator can reclassify event');
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000002',true);
+select is((select count(*) from public.events where id='b1000000-0000-0000-0000-000000000001'),0::bigint,'guest behind reclassified boundary cannot read event');
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000004',true);
+select throws_ok($$update public.events set title='Unscreened edit'
+ where id='b1000000-0000-0000-0000-000000000001'$$,'42501',null,'published event must return to pending on client edit');
 select lives_ok($$select public.room_host_action('b1000000-0000-0000-0000-000000000001','cancel')$$,'host can cancel event through audited RPC');
 select is((select event_status from public.events where id='b1000000-0000-0000-0000-000000000001'),'cancelled','cancelled event remains visible');
+select lives_ok($$update public.events set status='pending',title='Edited title'
+ where id='b1000000-0000-0000-0000-000000000001'$$,'host can re-pend a published event');
+select results_eq($$select spoiler_episode,spoiler_seconds,spoiler_edition_id from public.events
+ where id='b1000000-0000-0000-0000-000000000001'$$,
+ $$values(3,42,'ed000000-0000-0000-0000-000000000001'::uuid)$$,'lifecycle and text edits preserve moderator boundary');
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000002',true);
+select is((select count(*) from public.events where title='Moderator public'),0::bigint,'pending public event hidden from guests');
 reset role;
 update public.profiles set role='creator' where id='a0000000-0000-0000-0000-000000000003';
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
-select lives_ok($$insert into public.events(host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status) values(auth.uid(),auth.uid(),'e9000000-0000-0000-0000-000000000001','Creator public',now(),'UTC','public','published')$$,'creator can create public events');
+select lives_ok($$insert into public.events(host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status) values(auth.uid(),auth.uid(),'e9000000-0000-0000-0000-000000000001','Creator public',now(),'UTC','public','pending')$$,'creator can create public events');
 reset role;
 update public.profiles set role='admin' where id='a0000000-0000-0000-0000-000000000003';
 set local role authenticated;
-select lives_ok($$insert into public.events(host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status) values(auth.uid(),auth.uid(),'e9000000-0000-0000-0000-000000000001','Admin public',now(),'UTC','public','published')$$,'admin can create public events');
+select lives_ok($$insert into public.events(host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status) values(auth.uid(),auth.uid(),'e9000000-0000-0000-0000-000000000001','Admin public',now(),'UTC','public','pending')$$,'admin can create public events');
 select throws_ok($$update public.events set status='published' where title='Admin public'$$,'42501',null,'host cannot change moderation status through client');
 reset role;
 update public.events set status='quarantined' where id='b1000000-0000-0000-0000-000000000003';
+update public.events set status='removed' where id='b1000000-0000-0000-0000-000000000004';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000004',true);
+with edited as (update public.events set status='pending',title='Retry'
+ where id in ('b1000000-0000-0000-0000-000000000003','b1000000-0000-0000-0000-000000000004') returning id)
+select is(count(*),0::bigint,'host cannot re-pend quarantined or removed events') from edited;
+reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
 select is((select count(*) from public.event_by_invite('b2000000-0000-0000-0000-000000000003')),0::bigint,'token never returns quarantined content even for moderator');
