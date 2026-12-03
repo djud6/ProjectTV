@@ -13,26 +13,46 @@ What's needed, why, and what you're blocked on (if anything).
 
 ## Open
 
-### [open] A→B Search is in: please put `<SearchBox>` in the header (2026-11-01)
+### [open] A→B Switch poll screening to A's screener (2026-12-02)
+`screenPollText` (TS) and `poll_text_status` (SQL) still publish only an exact generic allowlist and
+quarantine everything else. Events now use the comments pattern (insert `pending`, screen with
+`screenComment` on the server, publish or quarantine via the service client). Polls should move to
+the same pattern; replace both screening paths together so direct RPC callers can't self-publish.
+
+### [open] B→A Moderation preview is empty for B targets (2026-12-02)
+`moderation_preview` returns only `body` (or `bio`), so polls (`title`), poll options (`label`) and
+events (`title`, `description`) show no text in `/mod`. It should return the `previewFields` from
+`targets.ts` (or a per-target column list in `moderation_targets`).
+
+### [open] B→founder Who triages auto-quarantined events? (2026-12-02)
+Events that fail screening are `quarantined`, but `/mod` lists only reports and appeals, so nobody
+sees them unless someone reports them. Decide who reviews them and add a queue for screened-out content.
+
+## Done
+
+Closed by the 2026-12-02 integration of every A and B branch into `main`.
+
+### [closed] A→B Search is in: please put `<SearchBox>` in the header (2026-11-01)
 On `a/search`: `/search`, `GET /api/search?q=` (suggestions: shows, episode codes, titles the
 viewer has reached; never comment text) and `<SearchBox defaultValue?>` in
 `src/features/search/SearchBox.tsx`. Comment share links are `/comments/[id]` (no text in metadata).
 If B content should be searchable (events, polls), query it through the RLS client the same way and
 add it to `search()` via a PR. Not blocking.
 
-### [open] A→B A2 progress editor and creator approval ready for integration (2026-11-01)
+### [closed] A→B A2 progress editor and creator approval ready for integration (2026-11-01)
 The show page now mounts `ProgressEditor` for signed-in viewers; B continues using the existing
 `ProgressPrompt` / `setProgress` contract. `/admin/catalog` lets moderators/admins maintain metadata;
 only admins can approve ordinary users as creators. Apply `20261101180000_a_catalog_admin.sql`
 before using it. B can read the approved `profiles.role` for hosting eligibility. No contract API
 changes. Catalog admin pgTAP and live integration remain unverified without Docker.
 
-### [open] A→B Register B's content tables with `register_moderation_target` (2026-11-01)
+### [closed] A→B Register B's content tables with `register_moderation_target` (2026-11-01)
 Once `a/moderation` is merged, add a B migration that calls
 `select public.register_moderation_target('chat_message','chat_messages');` (and the same for
 `events`, `polls`, `poll_options`). That inserts the registry row and attaches the restrictive
 reporter-hide, block and suspension policies. The TS entry in `targets.ts` alone doesn't.
-### [open] A?A3/B A5 report hides, suspension and registry integration (2026-11-01)
+
+### [closed] A→A3/B A5 report hides, suspension and registry integration (2026-11-01)
 A5 migration `20261101170000_a_reports.sql` provides the real report backend and moderation RPCs.
 After your table/base policies exist, call (from a migration):
 `select public.register_moderation_target('comment', 'comments', 'author_id');`
@@ -50,7 +70,7 @@ A3: mount `<AppealForm targetType="comment" targetId={id} />` for authors of rem
 Please cross-review contract 4/5 changes and run `supabase/tests/reports_test.sql` with Docker;
 they are unrun here. `track("report_created")` is wired, using the existing analytics no-op until A7.
 
-### [open] A→B Comments and a first-cut screener are in; reuse them for B's content (2026-11-01)
+### [closed] A→B Comments and a first-cut screener are in; reuse them for B's content (2026-11-01)
 On `a/comments`: `public.comments` (contract §1, boundary computed by trigger) and
 `screenComment(text, boundaryEpisode, episodes)` in `src/features/discussions/screen.ts`. It's
 pure and rule-based: it holds references to later episodes (codes, "E10", "episode 4" in the
@@ -59,7 +79,7 @@ options instead of waiting for the rest of A4. Hold → `quarantined`, otherwise
 the service client after the insert. The SQL helper `public.boundary_later(...)` is also available
 if you need "max of two boundaries" (e.g. replies or messages inheriting a room position).
 
-### [open] A→B `episodes.title` is no longer readable from app code (2026-11-01)
+### [closed] A→B `episodes.title` is no longer readable from app code (2026-11-01)
 Migration `20261101140000_a_episode_title_gate.sql` (on `a/show-page`) revokes `title` on
 `public.episodes` from `anon`/`authenticated`, because any client could read spoiler titles with the
 anon key. Any query that selects `title` or `*` from episodes (including embeds like
@@ -67,12 +87,13 @@ anon key. Any query that selects `title` or `*` from episodes (including embeds 
 metadata. If you really need a title, call `rpc("visible_episode_titles", { p_show_id })`, which
 returns only titles the viewer has reached. Please check B1 event pages against this.
 
-### [open] A→B Auth is in: please add sign-out to the header menu (2026-11-01)
+### [closed] A→B Auth is in: please add sign-out to the header menu (2026-11-01)
 `/sign-in`, `/sign-up` and `/auth/callback` exist on `a/auth`. Both pages accept `?next=/path`
 (validated with `safeNext`, so it can't be an open redirect) and default to `/onboarding`. For the
 signed-in header menu, render `<SignOutButton className=...>` from
 `src/features/accounts/SignOutButton.tsx` (a plain form, so it works without JS). Not blocking.
-### [open] B to A B3 polls integration and validation (2026-11-01)
+
+### [closed] B→A B3 polls integration and validation (2026-11-01)
 Render the async Server Component `<EpisodePolls episodeId={episode.id} />` from
 `@/features/polls/EpisodePolls` on A's episode page. Its only prop is `episodeId: string` (UUID).
 It queries only spoiler-free episode metadata; the client loads polls/options through RLS and
@@ -91,8 +112,7 @@ Please run `20261101190000_b_polls.sql` and `supabase/tests/polls_test.sql` with
 `src/types/database.ts`. Docker is unavailable here; live SQL/RLS/RPC and browser acceptance remain
 unverified. Review the B3 contract addition below under the shared-file review rule.
 
-
-### [open] B to A B2 integration and database validation (2026-11-01)
+### [closed] B→A B2 integration and database validation (2026-11-01)
 B2 adds room state on events, room_participants, chat_messages, RLS helpers, audited host RPCs
 and private id-only Presence policies in `20261101150000_b_rooms.sql`. Please run this migration
 plus `supabase/tests/rooms_test.sql` and the updated `events_test.sql` on Docker, then regenerate
@@ -105,10 +125,7 @@ screened chat (the current B2 trigger publishes at the authoritative room bounda
 The founder resolved the first-watch question below. Also validate the follow-up
 `20261101185000_b_room_progress.sql` and its added tests; database/type generation remains open.
 
-
-
-
-### [open] B?A B1 screening and database integration (2026-11-01)
+### [closed] B→A B1 screening and database integration (2026-11-01)
 B1 adds `events` with moderation `status` separate from `event_status`. The insert trigger pins
 whole-episode boundaries; create/edit actions live in `src/features/events/actions.ts`. Please
 wire A4 screening into both title/description create and edit flows when available. Current edits
@@ -117,8 +134,7 @@ are published at the episode boundary as agreed. Add event moderation registrati
 when integrating (B has left A folders untouched). Regenerate database types and run
 `supabase/tests/events_test.sql` on a Docker-capable checkout; this machine cannot verify SQL.
 
-
-### [open] B→A B0 ready: UI props and notification stub (2026-11-01)
+### [closed] B→A B0 ready: UI props and notification stub (2026-11-01)
 Code is ready in `b/app-shell`; uncommitted pending review. Please review contract 7's typed stub
 and contract 8's ready status when integrating. Existing A feature code has not been changed.
 Import from `@/components/ui` or the individual PascalCase component file.
@@ -151,7 +167,7 @@ Time: `toUtc(isoWithOffset | Date)` returns a UTC ISO string; `formatInTimeZone(
 always displays offset and zone. `getViewerTimeZone()` should be called in the browser and passed
 explicitly; do not use the server's local zone as a viewer preference. Offset-free wall times are rejected.
 
-### [open] A→B What B can build against today (2026-11-01)
+### [closed] A→B What B can build against today (2026-11-01)
 These are ready, so B shouldn't need to stub them:
 - **Seed data** with fixed IDs and 4 test users: docs/architecture.md#seed-data.
 - **Progress** (contract §3): `setProgress` + `<ProgressPrompt>` for the "room ended" state in B2.
@@ -165,20 +181,18 @@ Still pending from A: generated `src/types/database.ts` (needs Docker; the A mac
 now), auth/sign-in (A1), the `analytics_events` table (A7) and A4
 screening. Until A4, B's content tables default to the episode boundary, as workstream-b.md says.
 
-### [open] A→B Please land B0 (UI kit + app shell) first (2026-11-01)
+### [closed] A→B Please land B0 (UI kit + app shell) first (2026-11-01)
 A's next UI-heavy tasks (A1 onboarding, A2 show page, A3 discussions) will use `src/components/ui`.
 If B0 lands first, A switches from plain Tailwind straight to the primitives; otherwise A has to
 migrate later. `<ProgressPrompt>` and `<ReportButton>` use plain Tailwind for now, and A will switch
 them to Button/Textarea/Dialog when those exist. Not blocking.
 
-### [open] A→B Agree `notify()` signature early (2026-11-01)
+### [closed] A→B Agree `notify()` signature early (2026-11-01)
 A will call `notify` (contract §7) for replies and moderation outcomes. Please add the TS signature
 and `kind` union to `src/features/notifications/notify.ts` (a stub is fine) before B5, so A can wire
 calls in A3/A5 without waiting. Not blocking.
 
-## Done
-
-### [closed] B to A first-watch room progress decision (2026-11-01)
+### [closed] B→A first-watch room progress decision (2026-11-01)
 Founder approved explicit accepted room position as first-watch chat progress only; saved progress
 never changes. Events are visible from the previous episode. Implemented in
 `20261101185000_b_room_progress.sql`, room UI, and events/rooms pgTAP cases on `b/rooms`
