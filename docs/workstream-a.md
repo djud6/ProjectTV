@@ -43,10 +43,10 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 - [x] Show page `/shows/[slug]`: seasons and episodes in `episode_order`. **Episode titles past the
       viewer's progress are hidden** (show the `display_code` only). Enforced in the DB: `episodes.title`
       is not granted to API roles; titles come from `visible_episode_titles(show)` (pgTAP unrun).
-- [ ] Admin catalog tooling (moderator/admin only): create/edit shows, editions, seasons, episodes,
+- [x] Admin catalog tooling (moderator/admin only): create/edit shows, editions, seasons, episodes,
       with a source/attribution field. A CSV/JSON import script is fine for the beta.
 - [x] `setProgress` Server Action + `<ProgressPrompt>` component (contract §3) ⇢ B
-- [ ] Progress UI: "I'm on E5 at 23:10" or "I finished E5", with a choice of edition. Moving forward
+- [x] Progress UI: "I'm on E5 at 23:10" or "I finished E5", with a choice of edition. Moving forward
       asks for confirmation; moving back is allowed.
 - [x] Progress change revalidates the viewer's cached pages
 - **Accept:** PRD test 9: change progress, and no stale page or feed shows newly locked content.

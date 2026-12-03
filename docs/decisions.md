@@ -18,6 +18,13 @@ a decision, strike it through and add the new one; don't delete history.
 | 2026-10-28 | Planning dates are aspirational; scope is cut before safety | Founder guidance. |
 | 2026-11-01 | Episode titles are gated in the database: `episodes.title` is not granted to `anon`/`authenticated`, and `visible_episode_titles(show)` returns titles up to and including the viewer's current episode (A) | The catalog is world-readable, so "the API layer decides" let any client fetch every title with the anon key. The current episode's title counts as seen. |
 
+2026-11-01 (A2): Catalog administration uses validated JSON records in `/admin/catalog` and the
+plain Node ESM importer (see catalog-import.md). Catalog changes and creator approval have atomic
+audit events via service-only RPCs. Per-record attribution inherits the show's source for older
+writers. Episode titles remain write-only in admin forms; listings never select titles. Edition
+switches within an unfinished episode require confirmation because they can unlock different
+timestamp discussions. Docker verification remains pending.
+
 ## Open questions (founder / team)
 
 - [ ] Who is assigned to Workstream A and who to B? (Fill in the top of each workstream doc.)
