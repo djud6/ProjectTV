@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ProgressEditor } from "@/features/progress/ProgressEditor";
 import { createClient } from "@/lib/supabase/server";
 import { buildSeasons, type EpisodeRow, type SeasonRow, type VisibleTitle } from "@/features/catalog/show-view";
 
@@ -43,6 +44,10 @@ export default async function ShowPage({ params }: Params) {
     (show.episodes ?? []) as EpisodeRow[],
     (titles ?? []) as VisibleTitle[],
   );
+  const [{ data: editions }, { data: progress }] = await Promise.all([
+    db.from("editions").select("id, name, is_default").eq("show_id", show.id),
+    user ? db.from("viewer_progress").select("edition_id, episode_order, position_seconds, episode_completed").eq("user_id", user.id).eq("show_id", show.id).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 p-6">
@@ -58,6 +63,8 @@ export default async function ShowPage({ params }: Params) {
           </p>
         )}
       </header>
+
+      {user && <ProgressEditor showId={show.id} editions={editions ?? []} episodes={[...(show.episodes ?? [])].sort((a, b) => a.episode_order - b.episode_order)} saved={{ editionId: progress?.edition_id ?? null, episode: progress?.episode_order ?? 0, positionSeconds: progress?.position_seconds ?? 0, episodeCompleted: progress?.episode_completed ?? false }} />}
 
       {seasons.map((season) => (
         <section key={season.key} aria-labelledby={`season-${season.key}`} className="space-y-2">

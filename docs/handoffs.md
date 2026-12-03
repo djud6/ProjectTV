@@ -20,6 +20,13 @@ viewer has reached; never comment text) and `<SearchBox defaultValue?>` in
 If B content should be searchable (events, polls), query it through the RLS client the same way and
 add it to `search()` via a PR. Not blocking.
 
+### [open] A→B A2 progress editor and creator approval ready for integration (2026-11-01)
+The show page now mounts `ProgressEditor` for signed-in viewers; B continues using the existing
+`ProgressPrompt` / `setProgress` contract. `/admin/catalog` lets moderators/admins maintain metadata;
+only admins can approve ordinary users as creators. Apply `20261101180000_a_catalog_admin.sql`
+before using it. B can read the approved `profiles.role` for hosting eligibility. No contract API
+changes. Catalog admin pgTAP and live integration remain unverified without Docker.
+
 ### [open] A→B Register B's content tables with `register_moderation_target` (2026-11-01)
 Once `a/moderation` is merged, add a B migration that calls
 `select public.register_moderation_target('chat_message','chat_messages');` (and the same for
