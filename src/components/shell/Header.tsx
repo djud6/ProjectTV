@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SignOutButton } from "@/features/accounts/SignOutButton";
+import { SearchBox } from "@/features/search/SearchBox";
 import { createClient } from "@/lib/supabase/server";
 
 export async function Header() {
@@ -13,8 +15,10 @@ export async function Header() {
         <Link href="/events">Events</Link>
         <Link href="/profile">Profile</Link>
       </nav>
+      <SearchBox />
       <nav aria-label="Account" className="account-nav">
         <Link href={signedIn ? "/profile" : "/sign-in"}>{signedIn ? "My account" : "Sign in"}</Link>
+        {signedIn && <SignOutButton />}
       </nav>
     </div>
   </header>;

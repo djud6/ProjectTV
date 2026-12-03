@@ -6,6 +6,7 @@ import { Composer } from "@/features/discussions/Composer";
 import { formatTimestamp } from "@/features/discussions/schema";
 import { buildThreads, type CommentRow, type ThreadNode, type ThreadSort } from "@/features/discussions/thread";
 import { ReportButton } from "@/features/moderation/ReportButton";
+import { EpisodePolls } from "@/features/polls/EpisodePolls";
 
 type Props = {
   params: Promise<{ slug: string; order: string }>;
@@ -96,6 +97,8 @@ export default async function EpisodeDiscussionPage({ params, searchParams }: Pr
       ) : (
         <Composer episodeId={episode.id} editionId={editionId} laterEpisodes={laterEpisodes} />
       )}
+
+      {user && <EpisodePolls episodeId={episode.id} />}
 
       <nav aria-label="Sort comments" className="flex gap-3 text-sm">
         <Link href="?sort=scene" aria-current={sort === "scene" ? "page" : undefined} className="underline">
