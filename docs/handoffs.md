@@ -72,6 +72,84 @@ returns only titles the viewer has reached. Please check B1 event pages against 
 (validated with `safeNext`, so it can't be an open redirect) and default to `/onboarding`. For the
 signed-in header menu, render `<SignOutButton className=...>` from
 `src/features/accounts/SignOutButton.tsx` (a plain form, so it works without JS). Not blocking.
+### [open] B to A B3 polls integration and validation (2026-11-01)
+Render the async Server Component `<EpisodePolls episodeId={episode.id} />` from
+`@/features/polls/EpisodePolls` on A's episode page. Its only prop is `episodeId: string` (UUID).
+It queries only spoiler-free episode metadata; the client loads polls/options through RLS and
+counts through `poll_results(poll_id)`. Room integration is already in the event room page.
+Polls use saved progress, including inside rooms; the chat-only room consent exception does not apply.
+
+`screenPollText` in `src/features/polls/screen.ts` is a small local adapter, with a TODO to switch
+to A's `screenComment(text, boundaryEpisode, episodes)` once a/comments merges. Nothing was copied
+from A. Currently only exact generic text passes; all uncertain free text is quarantined. The DB
+`poll_text_status` duplicates this conservative allowlist to prevent direct RPC publication bypass.
+Replace both screening paths together. Polls/options default pending; only passing screening publishes.
+Options have individual whole-episode boundaries at least the poll boundary. Moderators raising a
+poll boundary must raise its options first. Poll/poll_option targets are registered under contract 5.
+
+Please run `20261101190000_b_polls.sql` and `supabase/tests/polls_test.sql` with Docker and regenerate
+`src/types/database.ts`. Docker is unavailable here; live SQL/RLS/RPC and browser acceptance remain
+unverified. Review the B3 contract addition below under the shared-file review rule.
+
+
+### [open] B to A B2 integration and database validation (2026-11-01)
+B2 adds room state on events, room_participants, chat_messages, RLS helpers, audited host RPCs
+and private id-only Presence policies in `20261101150000_b_rooms.sql`. Please run this migration
+plus `supabase/tests/rooms_test.sql` and the updated `events_test.sql` on Docker, then regenerate
+`src/types/database.ts`; neither SQL nor live Realtime authorization is verified here.
+The event cancellation test/action now uses the audited room RPC; direct event_status UPDATE is
+revoked. Chat/event/room moderation entries are registered in A's `targets.ts` under contract 5.
+Existing ReportButton, ProgressPrompt and analytics APIs are used; report backend and analytics
+storage still depend on A5/A7. Please wire A4 chat screening into the DB send path before enabling
+screened chat (the current B2 trigger publishes at the authoritative room boundary).
+The founder resolved the first-watch question below. Also validate the follow-up
+`20261101180000_b_room_progress.sql` and its added tests; database/type generation remains open.
+
+
+
+
+### [open] B?A B1 screening and database integration (2026-11-01)
+B1 adds `events` with moderation `status` separate from `event_status`. The insert trigger pins
+whole-episode boundaries; create/edit actions live in `src/features/events/actions.ts`. Please
+wire A4 screening into both title/description create and edit flows when available. Current edits
+retain moderation status, so editing quarantined content cannot republish it. Until A4, new events
+are published at the episode boundary as agreed. Add event moderation registration in A's registry
+when integrating (B has left A folders untouched). Regenerate database types and run
+`supabase/tests/events_test.sql` on a Docker-capable checkout; this machine cannot verify SQL.
+
+
+### [open] B→A B0 ready: UI props and notification stub (2026-11-01)
+Code is ready in `b/app-shell`; uncommitted pending review. Please review contract 7's typed stub
+and contract 8's ready status when integrating. Existing A feature code has not been changed.
+Import from `@/components/ui` or the individual PascalCase component file.
+
+| Primitive | Props |
+|---|---|
+| Button | Native button props/ref; `variant?: "primary" \| "secondary" \| "danger"`; defaults to `type="button"` |
+| Input / Textarea / Select | Native control props/ref plus required `label: string`, optional `error: string`; generated id unless supplied; Select takes native option children |
+| Dialog | `open: boolean`, `onClose(): void`, `title: string`, `children: ReactNode`; controlled modal, native focus containment/restoration and Escape; use from a Client Component |
+| Card | Native div props/ref, children |
+| Tabs | `label: string`, `items: { value: string; label: string; content: ReactNode }[]`, `defaultValue?: string`; unique stable values; automatic activation with arrows, Home/End |
+| Avatar | `name: string`, native span props/ref except children; initials with accessible name |
+| Badge | Native span props/ref, children |
+| Toast | `message: ReactNode`, `tone?: "info" \| "error"`, `onDismiss?(): void`; mount on notification, remains until caller removes it; status/alert announcement |
+| EmptyState | `title: string`, `description?: string`, `action?: ReactNode` |
+| Skeleton | Native div props/ref except children; decorative, aria-hidden; caller labels the loading region |
+
+Input/Textarea/Select, Dialog, Tabs and Toast are Client Components; other primitives work on the server.
+The root layout owns the main landmark (`#main-content`); route pages should use div/section wrappers.
+Navigation links are `/shows`, `/events`, `/profile`, with `/sign-in` for signed-out viewers.
+Vitest uses an ESM config with JSX/alias support and the native config loader to avoid restricted ancestor-directory reads by the config bundler. No dependencies were added.
+Light/dark tokens follow the OS preference. No auth pages or sign-out action are implemented by B.
+
+`notify` is server-only: `notify({ userId, kind, payload: { targetId, actorId? }, boundary })` returns
+`Promise<void>`. Kinds: `reply`, `mention`, `moderation_outcome`, `event_reminder`. Boundary uses A's
+`SpoilerBoundary` type. It intentionally does nothing until B5 implements recipient filtering/delivery.
+The A→B B0 and notify requests below are implemented; close with a PR link after integration.
+
+Time: `toUtc(isoWithOffset | Date)` returns a UTC ISO string; `formatInTimeZone(value, zone, locale?)`
+always displays offset and zone. `getViewerTimeZone()` should be called in the browser and passed
+explicitly; do not use the server's local zone as a viewer preference. Offset-free wall times are rejected.
 
 ### [open] A→B What B can build against today (2026-11-01)
 These are ready, so B shouldn't need to stub them:
@@ -100,4 +178,11 @@ calls in A3/A5 without waiting. Not blocking.
 
 ## Done
 
-_(none yet)_
+### [closed] B to A first-watch room progress decision (2026-11-01)
+Founder approved explicit accepted room position as first-watch chat progress only; saved progress
+never changes. Events are visible from the previous episode. Implemented in
+`20261101180000_b_room_progress.sql`, room UI, and events/rooms pgTAP cases on `b/rooms`
+(uncommitted at founder request; PR link pending). Joining does not accept, rejoining resets
+consent, hosts stay in the event episode, and rewatch chat still requires saved progress.
+The original B2 saved-progress restriction is superseded. Contract 1 records this narrow exception;
+A review and Docker database validation remain in the open integration entry.

@@ -17,64 +17,78 @@ or a stub until then. Each task is done when its acceptance check passes and has
 
 ## B0. App shell & UI kit (start here; A benefits too)
 
-- [ ] Root layout: header with logo, nav (Shows, Events, Profile), auth-aware menu, mobile nav;
+- [x] Root layout: header with logo, nav (Shows, Events, Profile), auth-aware menu, mobile nav;
       light/dark tokens in `globals.css`
-- [ ] `src/components/ui`: Button, Input, Textarea, Select, Dialog, Card, Tabs, Avatar, Badge, Toast,
+- [x] `src/components/ui`: Button, Input, Textarea, Select, Dialog, Card, Tabs, Avatar, Badge, Toast,
       EmptyState, Skeleton. Accessible (labels, focus rings, keyboard).
-- [ ] Time-zone helpers: store UTC, render in the viewer's zone, show the zone explicitly
-- [ ] "Unofficial fan community" footer label (no implied show affiliation)
+- [x] Time-zone helpers: store UTC, render in the viewer's zone, show the zone explicitly
+- [x] "Unofficial fan community" footer label (no implied show affiliation)
 
 ## B1. Events & RSVP
 
-- [ ] `events` table per contract §1, plus host_id, episode_id, title, description, starts_at
+- [x] `events` table per contract §1, plus host_id, episode_id, title, description, starts_at
       (UTC), host time zone, visibility (`public`/`private`), capacity, spoiler mode
       (`first_watch`/`rewatch`), `invite_token`, status (`scheduled`/`live`/`ended`/`cancelled`)
-- [ ] Only `creator`/`moderator`/`admin` can create **public** events; anyone can create private ones
+- [x] Only `creator`/`moderator`/`admin` can create **public** events; anyone can create private ones
       (contract §6)
-- [ ] Create/edit/cancel/reschedule; cancelled events stay visible as cancelled
-- [ ] Private events reachable only via the invite link **and** still subject to SceneLock and
+- [x] Create/edit/cancel/reschedule; cancelled events stay visible as cancelled
+- [x] Private events reachable only via the invite link **and** still subject to SceneLock and
       blocking (PRD test 6)
-- [ ] `rsvps` table; RSVP / un-RSVP; RSVP ≠ attendance
-- [ ] Events calendar `/events`: upcoming public events filtered by SceneLock, by show, in the
+- [x] `rsvps` table; RSVP / un-RSVP; RSVP ≠ attendance
+- [x] Events calendar `/events`: upcoming public events filtered by SceneLock, by show, in the
       viewer's time zone
-- [ ] Event titles/descriptions are host-written content, so they go through A's screening when it
+- [x] Event titles/descriptions are host-written content, so they go through A's screening when it
       exists ⇠ A4. Until then events default to the episode's boundary.
-- [ ] `rewatch` rooms are shown with a clear warning and excluded from protected feeds
+- [x] `rewatch` rooms are shown with a clear warning and excluded from protected feeds
 - **Accept:** a host schedules, shares a link, and an invitee RSVPs from a phone browser.
+
+B1 validation: `npm run check` covers schemas and pure helpers. The pgTAP suite in
+`supabase/tests/events_test.sql` is written but **unrun: Docker is unavailable**.
+Phone-browser acceptance and live database integration remain unverified.
 
 ## B2. Rooms & live chat
 
-- [ ] Write a short design note in decisions.md first: room position model, Postgres Changes vs
+- [x] Write a short design note in decisions.md first: room position model, Postgres Changes vs
       Broadcast, reconnect behaviour, rate limits
-- [ ] `room_participants` (event_id, user_id, role `host`/`cohost`/`guest`, joined_at, left_at,
+- [x] `room_participants` (event_id, user_id, role `host`/`cohost`/`guest`, joined_at, left_at,
       muted_until, banned)
-- [ ] `chat_messages` per contract §1. Boundary = the room's current position when sent (first-watch
+- [x] `chat_messages` per contract §1. Boundary = the room's current position when sent (first-watch
       rooms) or the event boundary (rewatch rooms).
-- [ ] Host sets/advances the room position ("we're at 15:00 in E5"); participants opt in to the room
+- [x] Host sets/advances the room position ("we're at 15:00 in E5"); participants opt in to the room
       position while inside the room. Their saved show progress doesn't change (contract §3).
-- [ ] Join/leave, presence list (Presence carries ids only, never message content)
-- [ ] Realtime chat via Postgres Changes (RLS-filtered). History/reconnect via RLS-scoped query, so
+- [x] Join/leave, presence list (Presence carries ids only, never message content)
+- [x] Realtime chat via Postgres Changes (RLS-filtered). History/reconnect via RLS-scoped query, so
       no locked replay (PRD test 11).
-- [ ] Host controls: pause chat, mute, remove, ban (removed/banned can't rejoin, PRD test 8), close
+- [x] Host controls: pause chat, mute, remove, ban (removed/banned can't rejoin, PRD test 8), close
       room; each writes `audit_events`
-- [ ] Per-user chat rate limit; message length cap; `<ReportButton targetType="chat_message">` ⇠ A5
-- [ ] Graceful reconnect UI; "room ended" state then `<ProgressPrompt>` ⇠ A2
+- [x] Per-user chat rate limit; message length cap; `<ReportButton targetType="chat_message">` ⇠ A5
+- [x] Graceful reconnect UI; "room ended" state then `<ProgressPrompt>` ⇠ A2
 - [ ] Load test: script N simulated clients in one room (agree N with the founder), measure delivery
       latency and failures; record results in decisions.md
 - **Accept:** two+ clients exchange messages reliably; a participant behind the room position never
   receives later messages.
 
+B2 validation: `npm run check` covers server-input validation; SQL leak and control tests in
+`supabase/tests/rooms_test.sql` are written but **unrun: Docker is unavailable**. Database
+type generation, private Presence authorization, multi-client delivery/reconnect and browser
+acceptance remain unverified. Load testing awaits the founder's N.
+
 ## B3. Polls
 
-- [ ] `polls`, `poll_options` (each with its own boundary, since options can reveal future
+- [x] `polls`, `poll_options` (each with its own boundary, since options can reveal future
       contestants), `poll_votes` (unique per user per poll)
-- [ ] Episode-scoped polls on episode pages and inside rooms; creator/host can close a poll
-- [ ] Results are spoiler-safe: store result snapshots keyed by boundary (or count only votes cast
+- [x] Episode-scoped polls on episode pages and inside rooms; creator/host can close a poll
+- [x] Results are spoiler-safe: store result snapshots keyed by boundary (or count only votes cast
       by viewers at or before the reader's progress). A viewer must never see results influenced by
       people further ahead (PRD test 5).
-- [ ] Options/titles are screened like other content ⇠ A4
-- [ ] Register `poll` / `poll_option` in the moderation registry ⇠ A5
+- [x] Options/titles are screened like other content ⇠ A4
+- [x] Register `poll` / `poll_option` in the moderation registry ⇠ A5
 - **Accept:** PRD test 5.
+
+B3 validation: unit/schema checks and SQL regression tests cover polling and PRD test 5.
+The pgTAP suite is **unrun: Docker is unavailable**. Live migration/RLS/RPC behavior, generated
+database types and browser acceptance remain unverified. Free text is conservatively quarantined
+until A4 screening integration; exact generic text can publish.
 
 ## B4. Social: follows, creator pages, Watch With Me
 

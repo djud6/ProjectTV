@@ -54,6 +54,15 @@ Additional rules:
 The SQL function is canonical. `src/lib/scenelock/visibility.ts` (`canView`) mirrors it for code
 paths outside the database. Both have matching test suites.
 
+First-watch room chat has one explicit exception: after `accept_room_position`, the accepted
+position replaces saved progress for that room's chat only. Joining never accepts; leaving and
+rejoining requires fresh acceptance. The host position stays within the event episode. Rewatch
+chat still requires saved progress through the whole event episode. Membership, publication and
+two-way blocking remain mandatory; history and Postgres Changes use the same RLS. Chat is room-only
+and must never be included in feeds, search, previews or notifications. Acceptance never changes
+`viewer_progress`. Events use the previous episode's whole-episode boundary (episode 1 uses 0);
+metadata uses only spoiler-free `display_code`, never episode or host-written titles.
+
 ### Where the boundary comes from
 
 The location of a post is **not** proof it's spoiler-free. A comment on E2 can mention E10.
@@ -74,7 +83,7 @@ The location of a post is **not** proof it's spoiler-free. A comment on E2 can m
 | Search & autocomplete | Query through RLS-scoped client only; no separate unfiltered index | A |
 | Episode titles / catalog cards | API returns titles only up to viewer progress (catalog RLS is public, so filter in the API) | A |
 | Poll questions, options, results | RLS + per-boundary result snapshots | B |
-| Event / room titles, descriptions, cards | RLS on events; event boundary set by host | B |
+| Event / room titles, descriptions, cards | RLS on events; previous episode boundary pinned by trigger | B |
 | Live chat (incl. reconnect replay) | Realtime + RLS; see "Realtime" below | B |
 | Notifications, emails, OG previews, share links | `canView()` check at send/render time | B (notifications), A (share previews of comments) |
 | Feeds (following, Watch With Me) | Built from RLS-scoped queries | B |

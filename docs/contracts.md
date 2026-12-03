@@ -32,6 +32,13 @@ create policy "scenelock read" on public.<table> for select using (
 );
 ```
 
+Founder-approved room exception (2026-11-01): first-watch `chat_messages` SELECT uses explicit
+`room_accepted(...)` instead of saved-progress `scenelock_visible(...)`, with active `room_access`,
+two-way blocking and published/own-pending/moderator status checks. Rewatch chat still requires
+saved-progress SceneLock. This exception is room-only: no chat feeds, search or notifications.
+Events use the previous whole episode boundary; episode 1 is show-level. Joining never accepts,
+and accepting never writes saved progress. See `20261101180000_b_room_progress.sql`.
+
 Content that needs no review may be inserted as `published` by server code. Content that fails
 screening stays `pending` or `quarantined`.
 
@@ -115,21 +122,27 @@ ownership and removal, allows one lifetime appeal per target, and the console in
 - B owns the public creator page (`/c/[username]`) and its branding fields. B adds those columns to
   a separate `creator_pages` table rather than to `profiles`.
 
-## 7. Notifications (B owns) — planned
+## 7. Notifications (B owns) — interface ready (no-op stub); delivery planned
 
 - B creates `notifications` and the server-only helper
   `notify({ userId, kind, payload, boundary })` in `src/features/notifications/notify.ts`.
 - `notify` runs `canView` against the recipient's progress before inserting or sending, and never
   includes spoiler text in email/push subjects.
+- Stub: [notify.ts](../src/features/notifications/notify.ts), `NotifyInput` returns `Promise<void>`.
+  `NotificationKind` = `reply | mention | moderation_outcome | event_reminder`;
+  payload = `{ targetId: string; actorId?: string }` (IDs only); boundary = `SpoilerBoundary`.
+  The server-only stub performs no writes or sends; recipient `canView` checks and delivery remain B5.
 - A calls `notify` for reply/mention/moderation-outcome notifications. Those are optional for the
   beta.
 
-## 8. Shared UI (B owns) — planned
+## 8. Shared UI (B owns) — ready
 
 - B sets up the app shell (header/nav, auth-aware menu) and primitives in `src/components/ui`
   (Button, Input, Textarea, Dialog, Card, Tabs, Avatar, Badge, Toast, EmptyState) early, so A doesn't
   invent parallel ones.
-- Until those exist, A uses plain Tailwind in feature folders and switches later.
+- Ready: [UI exports](../src/components/ui/index.ts), including Select and Skeleton;
+  [Header](../src/components/shell/Header.tsx) uses the server client's `auth.getUser()`.
+  See docs/handoffs.md for props. A may migrate its plain Tailwind as convenient.
 
 ## 9. Analytics (A owns helper; each instruments own features) — ready (DB verification pending)
 
@@ -138,3 +151,17 @@ ownership and removal, allows one lifetime appeal per target, and the console in
   It is a no-op until A7 adds the table, so B can instrument now.
 - Event names: `signup`, `progress_set`, `comment_created`, `report_created` (A) and
   `event_created`, `rsvp`, `room_joined`, `chat_sent`, `poll_voted`, `follow` (B).
+
+## 10. Polls (B owns) - implemented; database validation pending
+
+`polls` are scoped to exactly one episode or event; options each carry contract 1 columns.
+B3 uses whole-episode boundaries, including in rooms, and never writes viewer_progress.
+`create_poll` is authenticated (episode: any viewer with sufficient progress; room: event host),
+limited to five creations per rolling hour, and screens text in the database. Arbitrary text stays
+quarantined until A4; only exact generic prompts/answers pass the local conservative screener.
+`vote_poll(p_poll, p_option)` snapshots saved progress in the database, with null seconds for a
+completed episode. Unique (poll_id,user_id) prevents repeat votes. Raw poll_votes have no API grants.
+`poll_results(poll_id)` is the only result surface: published, SceneLock-safe options only, counting
+only recorded voter boundaries the reader can view via scenelock_can_view, with two-way blocking.
+`close_poll(p_poll)` permits the author, event host or moderator and serializes against voting.
+A can render `EpisodePolls` as documented in handoffs. This addition needs A's shared-contract review.
