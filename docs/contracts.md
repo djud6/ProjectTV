@@ -37,7 +37,7 @@ Founder-approved room exception (2026-11-01): first-watch `chat_messages` SELECT
 two-way blocking and published/own-pending/moderator status checks. Rewatch chat still requires
 saved-progress SceneLock. This exception is room-only: no chat feeds, search or notifications.
 Events use the previous whole episode boundary; episode 1 is show-level. Joining never accepts,
-and accepting never writes saved progress. See `20261101180000_b_room_progress.sql`.
+and accepting never writes saved progress. See `20261101185000_b_room_progress.sql`.
 
 Content that needs no review may be inserted as `published` by server code. Content that fails
 screening stays `pending` or `quarantined`.
