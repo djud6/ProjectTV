@@ -67,6 +67,12 @@ anon key. Any query that selects `title` or `*` from episodes (including embeds 
 metadata. If you really need a title, call `rpc("visible_episode_titles", { p_show_id })`, which
 returns only titles the viewer has reached. Please check B1 event pages against this.
 
+### [open] A→B Auth is in: please add sign-out to the header menu (2026-11-01)
+`/sign-in`, `/sign-up` and `/auth/callback` exist on `a/auth`. Both pages accept `?next=/path`
+(validated with `safeNext`, so it can't be an open redirect) and default to `/onboarding`. For the
+signed-in header menu, render `<SignOutButton className=...>` from
+`src/features/accounts/SignOutButton.tsx` (a plain form, so it works without JS). Not blocking.
+
 ### [open] A→B What B can build against today (2026-11-01)
 These are ready, so B shouldn't need to stub them:
 - **Seed data** with fixed IDs and 4 test users: docs/architecture.md#seed-data.
