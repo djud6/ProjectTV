@@ -25,6 +25,13 @@ writers. Episode titles remain write-only in admin forms; listings never select 
 switches within an unfinished episode require confirmation because they can unlock different
 timestamp discussions. Docker verification remains pending.
 
+Onboarding implementation (2026-11-01): favourites are private catalog preferences in
+`favourite_shows`. `/onboarding` saves progress only after explicit confirmation through
+`setProgress`, then saves favourites and sets `onboarded_at` last. Saves are retryable rather
+than transactional; failures leave onboarding incomplete and disclose possible partial progress
+saves. Episode selectors request codes only, never episode titles. Authentication entry and the
+post-onboarding show page remain separate A1/A2 tasks; successful setup currently returns home.
+
 ## Open questions (founder / team)
 
 - [ ] Who is assigned to Workstream A and who to B? (Fill in the top of each workstream doc.)
