@@ -108,7 +108,7 @@ scheduling and browser flows await verification.
 
 ## B6. Launch readiness (with A)
 
-- [ ] Write leak-suite cases for events, chat, polls, feeds, notifications (A owns the suite)
+- [x] Write leak-suite cases for events, chat, polls, feeds, notifications (A owns the suite)
 - [ ] Mobile performance pass (Lighthouse on show, event and room pages)
 - [x] Register `chat_message`, `poll`, `poll_option`, `event`, `room` in the moderation registry
       (room reports target events, with a separate room hide policy)
