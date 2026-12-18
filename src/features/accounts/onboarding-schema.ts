@@ -26,6 +26,12 @@ export function teenDefaults(birthDate: string, today: Date): { minorUntil: stri
   return { minorUntil, startPrivate: age < 16 };
 }
 
+/** True only for a real calendar date: Date.parse would turn 2010-02-30 into 2 March. */
+export function isRealDate(date: string): boolean {
+  const parsed = new Date(`${date}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+}
+
 export const onboardingInput = z.object({
   username: z.string().trim().regex(/^[A-Za-z0-9_]{3,30}$/, "Use 3–30 letters, numbers or underscores.")
     .refine((name) => !/^user_[a-f0-9]{25}$/i.test(name), "Choose a username of your own."),
@@ -35,7 +41,7 @@ export const onboardingInput = z.object({
   ),
   // Used only to check the minimum age; the birth date itself is never stored.
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter your date of birth.")
-    .refine((date) => !Number.isNaN(Date.parse(`${date}T00:00:00Z`)) && ageOn(date, new Date()) < 120, "Enter your date of birth.")
+    .refine((date) => isRealDate(date) && ageOn(date, new Date()) < 120, "Enter your date of birth.")
     .refine((date) => ageOn(date, new Date()) >= minimumAge, `You need to be at least ${minimumAge} to use SceneTalk.`),
   confirmed: z.boolean().refine((confirmed) => confirmed, "Confirm your progress before saving."),
 });

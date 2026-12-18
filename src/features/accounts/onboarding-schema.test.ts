@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageOn, minimumAge, onboardingInput, teenDefaults } from "./onboarding-schema";
+import { ageOn, isRealDate, minimumAge, onboardingInput, teenDefaults } from "./onboarding-schema";
 
 const showId = "11111111-1111-4111-8111-111111111111";
 describe("onboarding validation", () => {
@@ -48,3 +48,13 @@ describe("teenDefaults", () => {
     expect(teenDefaults("2009-12-31", today)).toEqual({ minorUntil: "2028-01-01", startPrivate: false });
   });
 });
+
+describe("isRealDate", () => {
+  it("rejects dates that JavaScript would roll over", () => {
+    expect(isRealDate("2010-02-30")).toBe(false);
+    expect(isRealDate("2011-02-29")).toBe(false);
+    expect(isRealDate("2012-02-29")).toBe(true);
+    expect(onboardingInput.safeParse({ username: "viewer", shows: [], birthDate: "2010-02-30", confirmed: true }).success).toBe(false);
+  });
+});
+
