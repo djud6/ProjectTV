@@ -21,6 +21,8 @@ const ownRows: [Table, string][] = [
   ["polls", "author_id"],
   ["poll_options", "author_id"],
   ["poll_votes", "user_id"],
+  ["follows", "follower_id"],
+  ["creator_pages", "user_id"],
 ];
 
 export async function GET() {

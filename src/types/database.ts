@@ -175,6 +175,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "chat_messages_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "watch_with_me"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "chat_messages_show_id_fkey"
             columns: ["show_id"]
             isOneToOne: false
@@ -430,7 +437,7 @@ export type Database = {
           description: string
           episode_id: string
           event_status: string
-          host_id: string
+          host_id: string | null
           host_time_zone: string
           id: string
           invite_token: string
@@ -455,7 +462,7 @@ export type Database = {
           description?: string
           episode_id: string
           event_status?: string
-          host_id: string
+          host_id?: string | null
           host_time_zone: string
           id?: string
           invite_token?: string
@@ -480,7 +487,7 @@ export type Database = {
           description?: string
           episode_id?: string
           event_status?: string
-          host_id?: string
+          host_id?: string | null
           host_time_zone?: string
           id?: string
           invite_token?: string
@@ -897,6 +904,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "polls_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "watch_with_me"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "polls_show_id_fkey"
             columns: ["show_id"]
             isOneToOne: false
@@ -1107,6 +1121,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "room_participants_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "watch_with_me"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "room_participants_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
@@ -1151,6 +1172,13 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "social_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rsvps_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "watch_with_me"
             referencedColumns: ["id"]
           },
           {
@@ -1324,6 +1352,16 @@ export type Database = {
           },
         ]
       }
+      watch_with_me: {
+        Row: {
+          display_code: string | null
+          id: string | null
+          show_title: string | null
+          starts_at: string | null
+          title: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       accept_room_position: {
@@ -1402,7 +1440,7 @@ export type Database = {
           description: string
           episode_id: string
           event_status: string
-          host_id: string
+          host_id: string | null
           host_time_zone: string
           id: string
           invite_token: string

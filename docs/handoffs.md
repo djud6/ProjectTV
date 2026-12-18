@@ -13,14 +13,6 @@ What's needed, why, and what you're blocked on (if anything).
 
 ## Open
 
-### [open] A→B Account deletion fails while `events.host_id` has no ON DELETE (2026-12-17)
-`deleteAccount` (A1, contract §6) deletes the auth user, cascading to `profiles`. `events.host_id`
-references `profiles` without `on delete`, so deleting anyone who ever hosted an event fails. Please
-add a B migration: a `before delete on public.profiles` trigger (or FK change) that cancels the
-user's upcoming hosted events and lets past ones survive (e.g. make `host_id` nullable,
-`on delete set null`), and blanks or deletes their `chat_messages`/poll text if the privacy policy
-needs it. Add follows/creator_pages to the export list in `src/app/api/account/export/route.ts`.
-
 ### [open] A→B Switch poll screening to A's screener (2026-12-02)
 `screenPollText` (TS) and `poll_text_status` (SQL) still publish only an exact generic allowlist and
 quarantine everything else. Events now use the comments pattern (insert `pending`, screen with
@@ -36,8 +28,7 @@ sees them unless someone reports them. Decide who reviews them and add a queue f
 ### [closed] A→B Account deletion fails while events.host_id has no ON DELETE (2026-12-17)
 [Migration](../supabase/migrations/20261217110000_b_account_deletion.sql) and
 [pgTAP coverage](../supabase/tests/b_account_deletion_test.sql) added on b/social.
-The account export route is absent here. On integration include follows by follower_id and
-creator_pages by user ownership in the export.
+Export now includes follows (as follower) and creator_pages (merged on a/profile, 2026-12-17).
 
 Closed by the 2026-12-02 integration of every A and B branch into `main`.
 
