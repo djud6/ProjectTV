@@ -130,6 +130,15 @@ SceneLock for reviewers. No service-role content is sent through public surfaces
 `<AppealForm targetType targetId />` is ready for removed-content author views; the RPC checks
 ownership and removal, allows one lifetime appeal per target, and the console includes appeals.
 
+Moderators and admins triage all quarantined content in **Screened out** on /mod.
+`screened_queue(p_after, p_type, p_id)` returns total, has_more and up to 50 items with
+moderation previews and the latest available content.screen_hold reason. Pass the last
+queued_at, target_type and target_id unchanged for the next page. Age uses creation time
+(parent poll for options, last edit for creator pages). Room and event share one event entry.
+Creator pages register as creator_page using user_id as id and allow whole-episode boundaries.
+Reclassify raises the boundary while keeping the item held. Publish (restore) releases it
+through SceneLock and triggers eligible comment reply and mention notifications.
+
 ## 6. Profiles, roles and creator approval (A owns) — ready
 
 - B reads `profiles.role`. Only `creator`/`moderator`/`admin` can host public events.

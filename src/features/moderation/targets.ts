@@ -3,6 +3,7 @@
 // hide/remove/restore/reclassify it generically by updating `status` and the boundary columns.
 
 export const reportTargetTypes = [
+  "creator_page",
   "comment",
   "profile",
   "chat_message",
@@ -25,6 +26,7 @@ export type ModerationTarget = {
 };
 
 export const moderationTargets: Partial<Record<ReportTargetType, ModerationTarget>> = {
+  creator_page: { table: "creator_pages", previewFields: ["tagline", "bio"], authorColumn: "user_id", hasBoundary: true },
   poll: { table: "polls", previewFields: ["title"], authorColumn: "author_id", hasBoundary: true },
   poll_option: { table: "poll_options", previewFields: ["label"], authorColumn: "author_id", hasBoundary: true },
   chat_message: { table: "chat_messages", previewFields: ["body"], authorColumn: "author_id", hasBoundary: true },

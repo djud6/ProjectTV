@@ -32,6 +32,7 @@ a decision, strike it through and add the new one; don't delete history.
 | 2026-12-17 | A7 security pass: `scenelock_can_view` is no longer executable by `anon`/`authenticated`; clients use `scenelock_visible`, now SECURITY DEFINER (answers for `auth.uid()` only). The rule and the SceneLock suite are unchanged. **Needs B's review** (shared SceneLock function). Security headers + basic CSP in `next.config.ts`. | The open function let anyone binary-search another user's viewing progress. Follow-ups: `is_blocked_between(a,b)` and `is_suspended(uid)` are still callable for arbitrary users (reveal block/suspension status); tightening them needs every policy call site checked. |
 | 2026-12-17 | `is_blocked_between(a,b)` and `is_suspended(uid)` refuse calls made in an API role (`anon`/`authenticated`) about other people (42501); own pairs, moderators, service role and jobs unchanged. **Needs B's review** (shared foundation function). Screener text is NFKC-normalised. | Closes the block/suspension-status oracles noted in the security pass. Every policy passes the caller as one side; the full suite and leak suite pass. |
 | 2026-12-17 | B tracks reminder delivery against the scheduled start captured by the worker. | A late delivery for an earlier start cannot suppress the rescheduled reminder. |
+| 2026-12-18 | Tech lead assigned all quarantined content to moderators on /mod. | Screening holds need review even without a report or appeal. |
 
 ## Design notes
 

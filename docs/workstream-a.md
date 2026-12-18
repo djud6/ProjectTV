@@ -79,6 +79,8 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 
 ## A5. Reports, moderation, blocking
 
+- [x] Screened out queue for moderators across registered content targets (DB verification pending).
+
 - [x] `reports` table, `reportContent` action, `<ReportButton>` (contract §5) ⇢ B. Interface and
       component and backend implemented; SQL verification pending Docker.
 - [x] `src/features/moderation/targets.ts` registry with `comment` and `profile` ⇢ B

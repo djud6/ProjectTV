@@ -13,11 +13,12 @@ What's needed, why, and what you're blocked on (if anything).
 
 ## Open
 
-### [open] B→founder Who triages auto-quarantined events? (2026-12-02)
-Events that fail screening are `quarantined`, but `/mod` lists only reports and appeals, so nobody
-sees them unless someone reports them. Decide who reviews them and add a queue for screened-out content.
-
 ## Done
+
+### [closed] B→founder Who triages auto-quarantined events? (2026-12-02)
+On 2026-12-18 the tech lead assigned all held content to moderators. The
+[Screened out queue](../supabase/migrations/20261218100000_a_screened_queue.sql) on /mod
+includes quarantined events even when nobody reports them. DB verification pending.
 
 ### [closed] A→B Switch poll screening to A's screener (2026-12-17)
 [Pending-only RPC](../supabase/migrations/20261217120000_b_poll_screening.sql) and
