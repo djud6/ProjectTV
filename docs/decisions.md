@@ -40,6 +40,8 @@ a decision, strike it through and add the new one; don't delete history.
 | 2026-12-18 | Tech lead: the uncommitted A2 re-implementation in the main checkout (`a/onboarding`, stale base) is superseded by main's reviewed A2 and the combined branch; don't merge it. | Avoid two diverging show pages/title gates; the combined branch has the stricter title fix. |
 | 2026-12-18 | Tech lead: integrate via a **pull request** from the combined branch, not a direct push. | AGENTS.md requires the other developer's review for shared SceneLock/foundation changes (two are in this batch). |
 | 2026-12-18 | Policy pages stay **draft** until the founder supplies the text; launch is blocked on it. | Engineering shouldn't author legal terms. |
+| 2026-12-18 | Tech lead: **Google** is the only social sign-in for the beta (`NEXT_PUBLIC_AUTH_PROVIDERS=google`), alongside email. Needs the founder's Google OAuth client. | Covers most invitees with one provider to configure and support. |
+| 2026-12-18 | Tech lead: the beta catalog is **hand-entered** through `/admin/catalog`; no TMDB/TVmaze import. | A handful of reality shows; avoids API licence/attribution work before it's needed. |
 
 ## Design notes
 
@@ -97,11 +99,11 @@ so readers cannot see the poll while its options are being screened.
 - [ ] Who is assigned to Workstream A and who to B? (Fill in the top of each workstream doc.)
 - [ ] Weekly hours each developer can commit, and the hosting budget.
 - [ ] Which reality-TV shows and regions first? Is there a confirmed January 2027 schedule?
-- [ ] Catalog source: hand-entered, or an API (e.g. TMDB/TVmaze)? Check licence/attribution terms.
+- [x] Catalog source: hand-entered for the beta (2026-12-18).
 - [x] Minimum age for accounts, and safeguards for minors (13; see 2026-12-18).
 - [x] Target concurrent users per room for the load test, and the max number of concurrent rooms (50 / 10; 2026-12-18).
 - [ ] Who handles moderation shifts, incidents and creator support during the beta?
-- [ ] Social login provider(s): Google? Apple? Discord?
+- [x] Social login provider(s): Google for the beta (2026-12-18; needs OAuth credentials).
 - [x] Email provider for reminders (in-app only for the beta; 2026-12-18).
 - [ ] Ownership/equity/IP assignment between the founders, documented before outside users join.
 - [ ] Trademark/domain check on "SceneTalk".
