@@ -90,9 +90,9 @@ generic text can publish.
 
 ## B4. Social: follows, creator pages, Watch With Me
 
-- [ ] `follows` (follower_id, followee_id); follow/unfollow; respect `is_private` and blocks
-- [ ] Following feed: upcoming public events from people you follow (SceneLock-filtered)
-- [ ] Creator page `/c/[username]`: bio, branding (`creator_pages` table), upcoming events, shareable
+- [x] `follows` (follower_id, followee_id); follow/unfollow; respect `is_private` and blocks
+- [x] Following feed: upcoming public events from people you follow (SceneLock-filtered)
+- [x] Creator page `/c/[username]`: bio, branding (`creator_pages` table), upcoming events, shareable
       URL
 - [ ] Watch With Me (basic): "find a room for the episode I'm about to watch": public first-watch
       events for the viewer's next episode, soonest first. No 1:1 matching or stranger contact.
