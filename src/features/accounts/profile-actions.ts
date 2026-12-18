@@ -24,11 +24,17 @@ export async function updateProfile(_: ProfileState, form: FormData): Promise<Pr
     return { error: "Your account is suspended, so you can't edit your profile right now." };
   }
 
-  const { data: episodeRows, error: episodeError } = await db.from("episodes")
-    .select("show_id, episode_order, display_code, season_id");
-  if (episodeError) return { error: "Could not check your profile text. Try again." };
+  // The whole catalog, paged past PostgREST's row cap, so no episode code escapes screening.
+  const episodeRows: { show_id: string; episode_order: number; display_code: string; season_id: string | null }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db.from("episodes").select("id, show_id, episode_order, display_code, season_id")
+      .order("id").range(from, from + 999);
+    if (error) return { error: "Could not check your profile text. Try again." };
+    episodeRows.push(...data);
+    if (data.length < 1000) break;
+  }
   const byShow = new Map<string, ScreenEpisode[]>();
-  for (const e of episodeRows ?? []) {
+  for (const e of episodeRows) {
     byShow.set(e.show_id, [...(byShow.get(e.show_id) ?? []), { order: e.episode_order, code: e.display_code, seasonId: e.season_id }]);
   }
   const { displayName, bio, isPrivate, removeAvatar } = parsed.data;

@@ -27,6 +27,9 @@ create policy "avatar owner update" on storage.objects for update to authenticat
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text)
   with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text
               and not public.is_suspended(auth.uid()));
+-- Storage's remove() needs SELECT as well as DELETE; public downloads don't go through this policy.
+create policy "avatar owner select" on storage.objects for select to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "avatar owner delete" on storage.objects for delete to authenticated
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 
@@ -58,18 +61,20 @@ revoke execute on function public.profile_favourite_shows(uuid) from public, ano
 grant execute on function public.profile_activity_visible(uuid) to authenticated;
 grant execute on function public.profile_favourite_shows(uuid) to authenticated;
 
--- Account deletion (A1). Runs from the deleteAccount Server Action with the service role, just before
--- the auth user is deleted (which cascades to the profile). Comments keep their place in threads but
--- lose their text, like an author delete; author_id then becomes null via its FK. B's tables are
--- handled by B's own `before delete on profiles` cleanup (see docs/contracts.md §10).
-create function public.prepare_account_deletion(p_user uuid) returns void
+-- Account deletion (A1). The deleteAccount Server Action deletes the auth user, which cascades to
+-- the profile. This trigger runs inside that same delete, so a failed deletion rolls it back too.
+-- Comments keep their place in threads but lose their text, like an author delete; author_id then
+-- becomes null via its FK. B's tables have their own before-delete trigger (docs/contracts.md §6).
+create function public.redact_deleted_account() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   update public.comments set body = null, deleted_at = coalesce(deleted_at, now())
-  where author_id = p_user;
+  where author_id = old.id;
   insert into public.audit_events (actor_id, action, target_type, target_id, details)
-  values (null, 'account.delete', 'profile', p_user::text, '{}'::jsonb);
+  values (null, 'account.delete', 'profile', old.id::text, '{}'::jsonb);
+  return old;
 end;
 $$;
-revoke execute on function public.prepare_account_deletion(uuid) from public, anon, authenticated;
-grant execute on function public.prepare_account_deletion(uuid) to service_role;
+revoke execute on function public.redact_deleted_account() from public, anon, authenticated;
+create trigger redact_deleted_account before delete on public.profiles
+  for each row execute function public.redact_deleted_account();

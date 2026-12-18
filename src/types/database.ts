@@ -1543,10 +1543,6 @@ export type Database = {
         Args: { p_text: string }
         Returns: Database["public"]["Enums"]["content_status"]
       }
-      prepare_account_deletion: {
-        Args: { p_user: string }
-        Returns: undefined
-      }
       profile_activity_visible: {
         Args: { p_user: string }
         Returns: boolean

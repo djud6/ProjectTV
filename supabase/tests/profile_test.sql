@@ -44,8 +44,6 @@ update public.profiles set is_private=false where id='a1000000-0000-4000-8000-00
 insert into public.blocks(blocker_id,blocked_id) values('a1000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000002');
 select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000002',true);
 select ok(not public.profile_activity_visible('a1000000-0000-4000-8000-000000000001'), 'blocked viewer cannot see public activity');
-select throws_ok($$select public.prepare_account_deletion('a1000000-0000-4000-8000-000000000001')$$,
-  '42501', null, 'users cannot call prepare_account_deletion');
 
 reset role;
 set local role anon;
@@ -67,7 +65,6 @@ insert into public.episodes(id,show_id,season_id,episode_order,display_code) val
 select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000001',true);
 insert into public.comments(id,show_id,episode_id,spoiler_episode,author_id,body,status)
 values('a1000000-0000-4000-8000-000000000020','a1000000-0000-4000-8000-000000000010','a1000000-0000-4000-8000-000000000013',1,'a1000000-0000-4000-8000-000000000001','my words','published');
-select public.prepare_account_deletion('a1000000-0000-4000-8000-000000000001');
 delete from auth.users where id='a1000000-0000-4000-8000-000000000001';
 select ok(not exists(select 1 from public.profiles where id='a1000000-0000-4000-8000-000000000001'), 'profile is deleted with the auth user');
 select is((select body from public.comments where id='a1000000-0000-4000-8000-000000000020'), null, 'comment text is removed');

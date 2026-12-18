@@ -14,17 +14,23 @@ export async function deleteAccount(_: DeleteAccountState, form: FormData): Prom
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return { error: "Sign in to delete your account." };
-  const { data: profile, error: profileError } = await db.from("profiles").select("username, avatar_url").eq("id", user.id).single();
+  const { data: profile, error: profileError } = await db.from("profiles").select("username").eq("id", user.id).single();
   if (profileError) return { error: "Could not load your account. Try again." };
   if (profile.username.toLowerCase() !== parsed.data.confirmUsername.toLowerCase()) {
     return { error: "That doesn't match your username." };
   }
 
   // Service role only after the signed-in user has been confirmed above; it targets their id alone.
+  // Storage objects first: a user who still owns files can't be deleted, and the files are public.
   const admin = createServiceClient();
-  const { error: prepError } = await admin.rpc("prepare_account_deletion", { p_user: user.id });
-  if (prepError) return { error: "Could not delete your account. Try again or contact support." };
-  if (profile.avatar_url) await admin.storage.from("avatars").remove([profile.avatar_url]);
+  const avatars = admin.storage.from("avatars");
+  const { data: files, error: listError } = await avatars.list(user.id, { limit: 1000 });
+  if (listError) return { error: "Could not delete your account. Try again or contact support." };
+  if (files.length) {
+    const { error: removeError } = await avatars.remove(files.map((f) => `${user.id}/${f.name}`));
+    if (removeError) return { error: "Could not delete your account. Try again or contact support." };
+  }
+  // Comment redaction and B's cleanup run in triggers inside this delete, so they roll back with it.
   const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) return { error: "Could not delete your account. Try again or contact support." };
   await db.auth.signOut();

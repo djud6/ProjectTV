@@ -5,6 +5,7 @@ import { Avatar, Badge } from "@/components/ui";
 import { avatarUrl } from "@/features/accounts/avatar";
 import { BlockButton } from "@/features/moderation/BlockButton";
 import { ReportButton } from "@/features/moderation/ReportButton";
+import { FollowButton } from "@/features/social";
 
 type Props = { params: Promise<{ username: string }> };
 
@@ -27,12 +28,14 @@ async function loadProfile(username: string) {
   return { db, profile: data };
 }
 
-// Username only: bios are screened, but metadata travels to places SceneLock can't follow.
+// Username only, and only once the profile is known to exist: an arbitrary /u/<text> URL must not
+// echo its text into titles or link previews. Bios are screened, but metadata travels far.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { username } = await params;
+  const { profile } = await loadProfile((await params).username);
+  const title = profile ? `@${profile.username}` : "Profile";
   return {
-    title: `@${username} · SceneTalk`,
-    openGraph: { title: `@${username} on SceneTalk`, description: "Spoiler-safe discussion on SceneTalk." },
+    title: `${title} · SceneTalk`,
+    openGraph: { title: `${title} on SceneTalk`, description: "Spoiler-safe discussion on SceneTalk." },
     robots: { index: false },
   };
 }
@@ -89,7 +92,7 @@ export default async function ProfilePage({ params }: Props) {
       </div>
       <div className="flex flex-wrap items-center gap-3">
         {isSelf && <Link className="ui-button ui-button-secondary" href="/settings">Edit profile</Link>}
-        {user && !isSelf && <><BlockButton userId={profile.id} /><ReportButton targetType="profile" targetId={profile.id} /></>}
+        {user && !isSelf && <><FollowButton userId={profile.id} /><BlockButton userId={profile.id} /><ReportButton targetType="profile" targetId={profile.id} /></>}
       </div>
     </header>
     {profile.bio && <p className="whitespace-pre-line break-words">{profile.bio}</p>}

@@ -103,7 +103,8 @@ select throws_ok(
 -- Deleting an author anonymises their comments instead of failing.
 reset role;
 delete from auth.users where id = '00000000-0000-0000-0000-0000000000c1';
-select ok((select author_id is null from public.comments where body = 'tagged later'),
+-- (Account deletion also blanks the text, so find the rows by author rather than by body.)
+select ok(not exists (select 1 from public.comments where author_id = '00000000-0000-0000-0000-0000000000c1'),
   'deleting a user sets their comments'' author to null');
 
 -- Signed out

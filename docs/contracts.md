@@ -133,9 +133,9 @@ ownership and removal, allows one lifetime appeal per target, and the console in
 - `public.profile_activity_visible(user)` says whether the viewer may see a profile's activity
   (owner, moderator, or not blocked and either public or an accepted follower via B's
   `public.is_following`). Use it before listing a user's activity anywhere.
-- **Account deletion:** `deleteAccount` calls `public.prepare_account_deletion(user)` (service role:
-  blanks the user's comments, writes an audit row), removes the avatar, then deletes the auth user,
-  which cascades to `profiles`. Every FK to `profiles` must therefore be `on delete cascade` or
+- **Account deletion:** `deleteAccount` removes the user's avatar files, then deletes the auth user,
+  which cascades to `profiles`. A's `before delete on public.profiles` trigger blanks their comments
+  and writes an audit row inside the same transaction. Every FK to `profiles` must therefore be `on delete cascade` or
   `set null`; B's tables needing extra cleanup (hosted events, chat text) handle it in their own
   `before delete on public.profiles` trigger. `/api/account/export` returns the user's own rows
   through the RLS client; add new user-owned tables to its list in
