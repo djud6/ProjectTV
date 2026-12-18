@@ -23,6 +23,7 @@ export async function EventDetail({ id, token }: { id?: string; token?: string }
  const { data: invite } = host ? await db.rpc("host_event_token", { p_event: event.id }) : { data: null };
  return <section className="grid gap-4"><p>{episode?.display_code}</p><h1 className="text-2xl font-bold">{event.title}</h1>
  <Badge>{event.event_status}</Badge>
+ {event.host_id === null && <p>Hosted by a deleted user</p>}
  {host && event.status === "pending" && <p>This event is awaiting screening. Save it again to retry screening.</p>}
  {host && event.status === "quarantined" && <p>This event is hidden pending moderator review.</p>}
  {host && event.status === "removed" && <p>This event was removed.</p>}

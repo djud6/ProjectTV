@@ -33,6 +33,12 @@ sees them unless someone reports them. Decide who reviews them and add a queue f
 
 ## Done
 
+### [closed] A→B Account deletion fails while events.host_id has no ON DELETE (2026-12-17)
+[Migration](../supabase/migrations/20261217110000_b_account_deletion.sql) and
+[pgTAP coverage](../supabase/tests/b_account_deletion_test.sql) added on b/social.
+The account export route is absent here. On integration include follows by follower_id and
+creator_pages by user ownership in the export.
+
 Closed by the 2026-12-02 integration of every A and B branch into `main`.
 
 ### [closed] A→B Search is in: please put `<SearchBox>` in the header (2026-11-01)
