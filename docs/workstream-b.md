@@ -62,8 +62,13 @@ B1 validation: `npm run check` covers schemas and pure helpers. The pgTAP suite 
       room; each writes `audit_events`
 - [x] Per-user chat rate limit; message length cap; `<ReportButton targetType="chat_message">` ⇠ A5
 - [x] Graceful reconnect UI; "room ended" state then `<ProgressPrompt>` ⇠ A2
-- [ ] Load test: script N simulated clients in one room (agree N with the founder), measure delivery
+- [x] Load test: script N simulated clients in one room (N = 50 per room, up to 10 rooms; decisions.md 2026-12-18), measure delivery
       latency and failures; record results in decisions.md
+      See [load-test instructions](load-test.md) for scripts/load-test-room.mjs. Founder-sized run pending.
+      Result (2026-12-18, local, `scripts/load-test-room.mjs`, N=50, 60 s at 1 msg/s): 3000/3000
+      deliveries, 0 lost, p50 293 ms / p95 551 ms / p99 813 ms, no errors. The run found that room
+      presence never authorized (Realtime needs broadcast read for private channels); fixed in
+      `20261218102000_b_room_presence_join.sql`. Repeat on staging before public launch.
 - **Accept:** two+ clients exchange messages reliably; a participant behind the room position never
   receives later messages.
 
@@ -84,30 +89,37 @@ acceptance remain unverified. Load testing awaits the founder's N.
 - **Accept:** PRD test 5.
 
 B3 validation: unit/schema checks and SQL regression tests cover polling and PRD test 5.
-`supabase/tests/polls_test.sql` passes (2026-12-02); browser acceptance remains unverified. Free
-text is conservatively quarantined until polls switch to A's screener (see handoffs); exact
-generic text can publish.
+The updated pending-row pgTAP cases and browser acceptance remain unverified.
 
 ## B4. Social: follows, creator pages, Watch With Me
 
-- [ ] `follows` (follower_id, followee_id); follow/unfollow; respect `is_private` and blocks
-- [ ] Following feed: upcoming public events from people you follow (SceneLock-filtered)
-- [ ] Creator page `/c/[username]`: bio, branding (`creator_pages` table), upcoming events, shareable
+- [x] `follows` (follower_id, followee_id); follow/unfollow; respect `is_private` and blocks
+- [x] Following feed: upcoming public events from people you follow (SceneLock-filtered)
+- [x] Creator page `/c/[username]`: bio, branding (`creator_pages` table), upcoming events, shareable
       URL
-- [ ] Watch With Me (basic): "find a room for the episode I'm about to watch": public first-watch
+- [x] Watch With Me (basic): "find a room for the episode I'm about to watch": public first-watch
       events for the viewer's next episode, soonest first. No 1:1 matching or stranger contact.
 
 ## B5. Notifications
 
-- [ ] `notifications` table + `notify()` helper with `canView` check (contract §7)
-- [ ] In-app notification list; opt-in event reminders (e.g. 15 min before) via a scheduled job
+- [x] `notifications` table + `notify()` helper with `canView` check (contract §7)
+- [x] In-app notification list; opt-in event reminders (e.g. 15 min before) via a scheduled job
       (Supabase cron or Vercel cron)
-- [ ] Email reminders only if an email provider is chosen; subjects contain no spoiler text
-- [ ] Leak tests: a notification about locked content is never created or sent
+- [x] Email reminders only if an email provider is chosen; subjects contain no spoiler text
+      (decided 2026-12-18: in-app only for the beta, no provider; nothing to build)
+- [x] Leak tests: a notification about locked content is never created or sent
+
+B5 validation: in-app only while the email provider decision is open. The pgTAP suite, cron
+scheduling and browser flows await verification.
 
 ## B6. Launch readiness (with A)
 
-- [ ] Write leak-suite cases for events, chat, polls, feeds, notifications (A owns the suite)
+- [x] Write leak-suite cases for events, chat, polls, feeds, notifications (A owns the suite)
 - [ ] Mobile performance pass (Lighthouse on show, event and room pages)
-- [ ] Register `chat_message`, `poll`, `poll_option`, `event`, `room` in the moderation registry
-- [ ] Instrument `event_created`, `rsvp`, `room_joined`, `chat_sent`, `poll_voted`, `follow`
+      First local run (2026-12-17, Lighthouse 12 mobile, production build, noisy dev machine): show page
+      perf 94 / a11y 96, /events 78–92, /shows 72–75; LCP ~2.2 s and CLS 0 everywhere. Most blocking
+      time was unattributable (machine load), not our scripts. Still to do: room page (needs a signed-in
+      session) and a rerun on staging.
+- [x] Register `chat_message`, `poll`, `poll_option`, `event`, `room` in the moderation registry
+      (room reports target events, with a separate room hide policy)
+- [x] Instrument `event_created`, `rsvp`, `room_joined`, `chat_sent`, `poll_voted`, `follow`

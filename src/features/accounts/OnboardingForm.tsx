@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { completeOnboarding } from "./onboarding-actions";
-import type { OnboardingShow } from "./onboarding-schema";
+import { minimumAge, type OnboardingShow } from "./onboarding-schema";
 import type { SetProgressInput } from "../progress/schema";
 
 export function OnboardingForm({ username, shows, favourites, progress }: {
@@ -21,6 +21,7 @@ export function OnboardingForm({ username, shows, favourites, progress }: {
       setError("");
       const result = await completeOnboarding({
         username: String(data.get("username") ?? ""),
+        birthDate: String(data.get("birthDate") ?? ""),
         confirmed: data.get("confirmed") === "on",
         shows: selected.map((showId) => ({
           showId,
@@ -41,6 +42,10 @@ export function OnboardingForm({ username, shows, favourites, progress }: {
           defaultValue={/^user_[a-f0-9]{25}$/i.test(username) ? "" : username} aria-describedby="username-help" />
       </label>
       <p id="username-help" className="text-sm">3–30 letters, numbers or underscores.</p>
+      <label className="block">Date of birth
+        <input className={field} name="birthDate" type="date" required autoComplete="bday" aria-describedby="birth-help" />
+      </label>
+      <p id="birth-help" className="text-sm">You need to be at least {minimumAge}. We use it to check your age and set safer defaults for teens; we don&apos;t store your date of birth.</p>
       <h2 className="text-xl font-semibold">Favourite shows</h2>
       <p className="text-sm">Choose any you like, or skip for now. Progress defaults to not started. Use episode codes to avoid spoilers.</p>
       {shows.length === 0 && <p>No shows are available yet. You can add favourites later.</p>}

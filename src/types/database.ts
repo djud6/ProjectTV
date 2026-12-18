@@ -34,6 +34,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      analytics_events: {
+        Row: {
+          created_at: string
+          id: number
+          name: string
+          props: Json
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          name: string
+          props?: Json
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          name?: string
+          props?: Json
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "analytics_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_events: {
         Row: {
           action: string
@@ -161,6 +193,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "chat_messages_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "following_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_messages_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "social_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_messages_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "watch_with_me"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "chat_messages_show_id_fkey"
             columns: ["show_id"]
             isOneToOne: false
@@ -263,6 +316,70 @@ export type Database = {
           },
         ]
       }
+      creator_pages: {
+        Row: {
+          accent_color: string
+          bio: string
+          id: string | null
+          show_id: string
+          spoiler_edition_id: string | null
+          spoiler_episode: number
+          spoiler_seconds: number | null
+          status: Database["public"]["Enums"]["content_status"]
+          tagline: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          accent_color: string
+          bio: string
+          id?: string | null
+          show_id: string
+          spoiler_edition_id?: string | null
+          spoiler_episode?: number
+          spoiler_seconds?: number | null
+          status?: Database["public"]["Enums"]["content_status"]
+          tagline: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          accent_color?: string
+          bio?: string
+          id?: string | null
+          show_id?: string
+          spoiler_edition_id?: string | null
+          spoiler_episode?: number
+          spoiler_seconds?: number | null
+          status?: Database["public"]["Enums"]["content_status"]
+          tagline?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_pages_show_id_fkey"
+            columns: ["show_id"]
+            isOneToOne: false
+            referencedRelation: "shows"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_pages_spoiler_edition_id_fkey"
+            columns: ["spoiler_edition_id"]
+            isOneToOne: false
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_pages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       editions: {
         Row: {
           id: string
@@ -346,6 +463,38 @@ export type Database = {
           },
         ]
       }
+      event_reminders: {
+        Row: {
+          event_id: string
+          minutes_before: number
+          sent_at: string | null
+          sent_for_starts_at: string | null
+          user_id: string
+        }
+        Insert: {
+          event_id: string
+          minutes_before?: number
+          sent_at?: string | null
+          sent_for_starts_at?: string | null
+          user_id?: string
+        }
+        Update: {
+          event_id?: string
+          minutes_before?: number
+          sent_at?: string | null
+          sent_for_starts_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_reminders_event_id_user_id_fkey"
+            columns: ["event_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "rsvps"
+            referencedColumns: ["event_id", "user_id"]
+          },
+        ]
+      }
       events: {
         Row: {
           author_id: string | null
@@ -355,7 +504,7 @@ export type Database = {
           description: string
           episode_id: string
           event_status: string
-          host_id: string
+          host_id: string | null
           host_time_zone: string
           id: string
           invite_token: string
@@ -380,7 +529,7 @@ export type Database = {
           description?: string
           episode_id: string
           event_status?: string
-          host_id: string
+          host_id?: string | null
           host_time_zone: string
           id?: string
           invite_token?: string
@@ -405,7 +554,7 @@ export type Database = {
           description?: string
           episode_id?: string
           event_status?: string
-          host_id?: string
+          host_id?: string | null
           host_time_zone?: string
           id?: string
           invite_token?: string
@@ -500,6 +649,42 @@ export type Database = {
           },
         ]
       }
+      follows: {
+        Row: {
+          created_at: string
+          followee_id: string
+          follower_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          followee_id: string
+          follower_id: string
+          status: string
+        }
+        Update: {
+          created_at?: string
+          followee_id?: string
+          follower_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follows_followee_id_fkey"
+            columns: ["followee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follows_follower_id_fkey"
+            columns: ["follower_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       moderation_appeals: {
         Row: {
           author_id: string
@@ -568,6 +753,80 @@ export type Database = {
           target_type?: string
         }
         Relationships: []
+      }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          read_at: string | null
+          show_id: string
+          spoiler_edition_id: string | null
+          spoiler_episode: number
+          spoiler_seconds: number | null
+          status: Database["public"]["Enums"]["content_status"]
+          target_id: string
+          user_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          read_at?: string | null
+          show_id: string
+          spoiler_edition_id?: string | null
+          spoiler_episode: number
+          spoiler_seconds?: number | null
+          status?: Database["public"]["Enums"]["content_status"]
+          target_id: string
+          user_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          read_at?: string | null
+          show_id?: string
+          spoiler_edition_id?: string | null
+          spoiler_episode?: number
+          spoiler_seconds?: number | null
+          status?: Database["public"]["Enums"]["content_status"]
+          target_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_show_id_fkey"
+            columns: ["show_id"]
+            isOneToOne: false
+            referencedRelation: "shows"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_spoiler_edition_id_fkey"
+            columns: ["spoiler_edition_id"]
+            isOneToOne: false
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       poll_options: {
         Row: {
@@ -772,6 +1031,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "polls_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "following_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "polls_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "social_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "polls_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "watch_with_me"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "polls_show_id_fkey"
             columns: ["show_id"]
             isOneToOne: false
@@ -789,12 +1069,14 @@ export type Database = {
       }
       profiles: {
         Row: {
+          age_confirmed_at: string | null
           avatar_url: string | null
           bio: string | null
           created_at: string
           display_name: string | null
           id: string
           is_private: boolean
+          minor_until: string | null
           onboarded_at: string | null
           role: Database["public"]["Enums"]["app_role"]
           suspended_until: string | null
@@ -802,12 +1084,14 @@ export type Database = {
           username: string
         }
         Insert: {
+          age_confirmed_at?: string | null
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
           display_name?: string | null
           id: string
           is_private?: boolean
+          minor_until?: string | null
           onboarded_at?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           suspended_until?: string | null
@@ -815,12 +1099,14 @@ export type Database = {
           username: string
         }
         Update: {
+          age_confirmed_at?: string | null
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
           is_private?: boolean
+          minor_until?: string | null
           onboarded_at?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           suspended_until?: string | null
@@ -965,6 +1251,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "room_participants_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "following_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "room_participants_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "social_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "room_participants_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "watch_with_me"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "room_participants_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
@@ -995,6 +1302,27 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rsvps_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "following_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rsvps_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "social_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rsvps_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "watch_with_me"
             referencedColumns: ["id"]
           },
           {
@@ -1068,6 +1396,48 @@ export type Database = {
         }
         Relationships: []
       }
+      spoiler_terms: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          safe_from_order: number
+          show_id: string
+          term: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          safe_from_order: number
+          show_id: string
+          term: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          safe_from_order?: number
+          show_id?: string
+          term?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spoiler_terms_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spoiler_terms_show_id_fkey"
+            columns: ["show_id"]
+            isOneToOne: false
+            referencedRelation: "shows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       viewer_progress: {
         Row: {
           edition_id: string | null
@@ -1122,7 +1492,62 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      following_events: {
+        Row: {
+          host_id: string | null
+          id: string | null
+          starts_at: string | null
+          title: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_events: {
+        Row: {
+          host_id: string | null
+          id: string | null
+          starts_at: string | null
+          title: string | null
+        }
+        Insert: {
+          host_id?: string | null
+          id?: string | null
+          starts_at?: string | null
+          title?: string | null
+        }
+        Update: {
+          host_id?: string | null
+          id?: string | null
+          starts_at?: string | null
+          title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      watch_with_me: {
+        Row: {
+          display_code: string | null
+          id: string | null
+          show_title: string | null
+          starts_at: string | null
+          title: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       accept_room_position: {
@@ -1191,6 +1616,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["app_role"]
       }
+      enqueue_event_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       event_by_invite: {
         Args: { p_token: string }
         Returns: {
@@ -1201,7 +1630,7 @@ export type Database = {
           description: string
           episode_id: string
           event_status: string
-          host_id: string
+          host_id: string | null
           host_time_zone: string
           id: string
           invite_token: string
@@ -1237,6 +1666,14 @@ export type Database = {
       }
       is_blocked_between: {
         Args: { a: string; b: string }
+        Returns: boolean
+      }
+      is_following: {
+        Args: { target: string; viewer: string }
+        Returns: boolean
+      }
+      is_minor: {
+        Args: { p_user: string }
         Returns: boolean
       }
       is_moderator: {
@@ -1296,9 +1733,17 @@ export type Database = {
         Args: { p_event: string }
         Returns: boolean
       }
-      poll_text_status: {
-        Args: { p_text: string }
-        Returns: Database["public"]["Enums"]["content_status"]
+      profile_activity_visible: {
+        Args: { p_user: string }
+        Returns: boolean
+      }
+      profile_favourite_shows: {
+        Args: { p_user: string }
+        Returns: {
+          show_id: string
+          slug: string
+          title: string
+        }[]
       }
       register_moderation_target: {
         Args: { p_author?: unknown; p_table: unknown; p_type: string }
@@ -1360,6 +1805,10 @@ export type Database = {
           p_spoiler_seconds: number
         }
         Returns: boolean
+      }
+      screened_queue: {
+        Args: { p_after?: string; p_id?: string; p_type?: string }
+        Returns: Json
       }
       search_episode_titles: {
         Args: { p_limit?: number; p_query: string }

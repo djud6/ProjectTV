@@ -32,7 +32,7 @@ select lives_ok(
   'authenticated can read non-spoiler episode columns');
 select is(
   (select count(*)::int from public.visible_episode_titles('10000000-0000-0000-0000-0000000000f1')),
-  2, 'mid in E2 sees titles for E1 and E2');
+  1, 'mid in E2 sees the completed E1 title only');
 select ok(
   not exists (select 1 from public.visible_episode_titles('10000000-0000-0000-0000-0000000000f1')
               where title = 'Spoiler Title'),

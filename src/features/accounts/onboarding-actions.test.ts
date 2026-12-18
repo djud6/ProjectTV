@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ createClient: vi.fn(), setProgress: vi.fn(), revalidatePath: vi.fn() }));
-vi.mock("@/lib/supabase/server", () => ({ createClient: mocks.createClient }));
+const mocks = vi.hoisted(() => ({ createClient: vi.fn(), createServiceClient: vi.fn(), setProgress: vi.fn(), revalidatePath: vi.fn(), loadScreenEpisodes: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => ({ createClient: mocks.createClient, createServiceClient: mocks.createServiceClient }));
+vi.mock("../discussions/screen-context", () => ({ loadScreenEpisodes: mocks.loadScreenEpisodes }));
 vi.mock("../progress/actions", () => ({ setProgress: mocks.setProgress }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 import { completeOnboarding } from "./onboarding-actions";
@@ -19,9 +20,12 @@ function database({ signedIn = true, progressError = false, usernameError = fals
   });
   mocks.createClient.mockResolvedValue({ auth: { getUser: async () => ({ data: { user: signedIn ? { id: "viewer" } : null } }) }, from });
   mocks.setProgress.mockResolvedValue({ ok: !progressError });
+  // The final profile write goes through the service client (gated columns).
+  mocks.createServiceClient.mockReturnValue({ from: () => ({ update }) });
+  mocks.loadScreenEpisodes.mockResolvedValue(new Map([["show", [{ order: 3, code: "S1E3", seasonId: "s1", terms: ["Ruby"] }]]]));
   return { update, from };
 }
-const input = { username: "viewer", confirmed: true, shows: [{ showId: "11111111-1111-4111-8111-111111111111", editionId: null, episode: 0 }] };
+const input = { username: "viewer", birthDate: "1990-05-01", confirmed: true, shows: [{ showId: "11111111-1111-4111-8111-111111111111", editionId: null, episode: 0 }] };
 describe("completeOnboarding", () => {
   beforeEach(() => vi.clearAllMocks());
   it("refuses unconfirmed requests before accessing the database", async () => {
@@ -49,5 +53,12 @@ describe("completeOnboarding", () => {
   it("handles a concurrent username claim without reporting completion", async () => {
     database({ usernameError: true });
     expect(await completeOnboarding(input)).toEqual({ error: "That username is taken. Choose another." });
+  });
+  it("refuses spoiler usernames before saving anything", async () => {
+    const { update } = database();
+    expect(await completeOnboarding({ ...input, username: "RubyWins" })).toHaveProperty("error");
+    expect(await completeOnboarding({ ...input, username: "Ruby_fan" })).toHaveProperty("error");
+    expect(update).not.toHaveBeenCalled();
+    expect(mocks.setProgress).not.toHaveBeenCalled();
   });
 });

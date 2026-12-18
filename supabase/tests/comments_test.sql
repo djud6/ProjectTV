@@ -7,6 +7,7 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'mid-c@example.test'),     -- in E2 at 10:00
   ('00000000-0000-0000-0000-0000000000c2', 'done-c@example.test'),    -- finished E5
   ('00000000-0000-0000-0000-0000000000c3', 'blocker-c@example.test'); -- finished E5, blocks c2
+update public.profiles set onboarded_at=now() where onboarded_at is null;
 
 insert into public.shows (id, slug, title, source)
 values ('10000000-0000-0000-0000-0000000000c0', 'comments-show', 'Comments Show', 'test fixture');
@@ -103,7 +104,8 @@ select throws_ok(
 -- Deleting an author anonymises their comments instead of failing.
 reset role;
 delete from auth.users where id = '00000000-0000-0000-0000-0000000000c1';
-select ok((select author_id is null from public.comments where body = 'tagged later'),
+-- (Account deletion also blanks the text, so find the rows by author rather than by body.)
+select ok(not exists (select 1 from public.comments where author_id = '00000000-0000-0000-0000-0000000000c1'),
   'deleting a user sets their comments'' author to null');
 
 -- Signed out

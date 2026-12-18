@@ -1,0 +1,24 @@
+name: SceneLock database tests
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  leak-suite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      # The avatars migration inserts into storage.buckets.
+      - run: supabase start -x imgproxy,logflare,vector,studio,edge-runtime,supavisor,mailpit
+      - run: supabase test db
+      - run: npm ci && npm run check

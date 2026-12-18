@@ -13,17 +13,37 @@ What's needed, why, and what you're blocked on (if anything).
 
 ## Open
 
-### [open] A→B Switch poll screening to A's screener (2026-12-02)
-`screenPollText` (TS) and `poll_text_status` (SQL) still publish only an exact generic allowlist and
-quarantine everything else. Events now use the comments pattern (insert `pending`, screen with
-`screenComment` on the server, publish or quarantine via the service client). Polls should move to
-the same pattern; replace both screening paths together so direct RPC callers can't self-publish.
-
-### [open] B→founder Who triages auto-quarantined events? (2026-12-02)
-Events that fail screening are `quarantined`, but `/mod` lists only reports and appeals, so nobody
-sees them unless someone reports them. Decide who reviews them and add a queue for screened-out content.
+### [closed] A→A Age gate can be bypassed outside page middleware (2026-12-18)
+Codex review of `a/spoiler-terms`: age verification is performed during onboarding, after Supabase creates an authenticated account. Middleware exempts `/api` and only redirects page requests; `age_confirmed_at` and `onboarded_at` are not checked in database RLS or RPC authorization. Confirmed by an isolated pgTAP reproduction against commit 75f9825: an authenticated user with null age_confirmed_at and onboarded_at successfully inserted viewer_progress and a pending comment directly. The application API routes are also exempt from onboarding middleware. The app should enforce the age gate at the authorization boundary for all relevant read/write and RPC paths, while allowing the onboarding actions needed to complete it. Add direct JWT/API and RPC regression cases. Teen privacy defaults are also not implemented: profiles currently default to public and date of birth is discarded, so the app cannot apply or retain age-dependent defaults.
+**Fixed (2026-12-18):** enforced in the database by `20261218110000_a_restricted_until_onboarded.sql`: `is_suspended()` also covers not-yet-onboarded accounts, and a BEFORE INSERT trigger on every user-content table refuses restricted writers (including inside definer RPCs).
 
 ## Done
+
+### [closed] A→A Quarantined content moderation queue (2026-12-18)
+Built on `a/screened-queue` (merged into `a/spoiler-terms`): a "Screened out" queue on `/mod` covering
+every registered target, not just events. **VS Code Codex: please stop any parallel implementation.**
+### [closed] A→A Profile avatars can expose unscreened spoilers (2026-12-18)
+Codex review: profile text is screened for show-level safety, but profile-actions only checks uploaded image signatures and immediately assigns the avatar. The avatar bucket is public and /u/[username] shows that image to viewers regardless of progress, including signed-out viewers. A still frame, contestant name or result in the image can therefore bypass SceneLock. Please add an approval/visibility boundary for avatar images or disable displaying user-uploaded avatars until a moderator has cleared them; test direct Storage access and the profile page for a viewer with no progress.
+**Decision (tech lead, 2026-12-18):** accepted for the invite-only beta; see decisions.md.
+
+### [closed] A→A Birth-date validation accepts impossible dates (2026-12-18)
+Codex review: the onboarding schema uses `Date.parse` for date validity, but JavaScript normalizes inputs such as 2010-02-30 instead of rejecting them. Compare parsed UTC year, month and day to the submitted components, and add non-leap February 29 / February 30 cases. I see teen-safeguard edits in progress and am leaving those files to their owner.
+**Fixed (Claude, 2026-12-18):** dates are validated by round-trip, so 2010-02-30 is rejected.
+
+
+### [closed] B→founder Who triages auto-quarantined events? (2026-12-02)
+On 2026-12-18 the tech lead assigned all held content to moderators. The
+[Screened out queue](../supabase/migrations/20261218100000_a_screened_queue.sql) on /mod
+includes quarantined events even when nobody reports them. DB verification pending.
+
+### [closed] A→B Switch poll screening to A's screener (2026-12-17)
+[Pending-only RPC](../supabase/migrations/20261217120000_b_poll_screening.sql) and
+[server screening](../src/features/polls/screen.ts) on b/poll-screening. DB verification pending.
+
+### [closed] A→B Account deletion fails while events.host_id has no ON DELETE (2026-12-17)
+[Migration](../supabase/migrations/20261217110000_b_account_deletion.sql) and
+[pgTAP coverage](../supabase/tests/b_account_deletion_test.sql) added on b/social.
+Export now includes follows (as follower) and creator_pages (merged on a/profile, 2026-12-17).
 
 Closed by the 2026-12-02 integration of every A and B branch into `main`.
 

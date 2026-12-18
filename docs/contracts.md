@@ -53,6 +53,17 @@ screening stays `pending` or `quarantined`.
 - TS: `canView(progress, boundary)` in `src/lib/scenelock/visibility.ts`.
 - **For B:** to check a list of users server-side (e.g. notification fan-out), load their
   `viewer_progress` rows with the service client and call `canView` for each.
+- `scenelock_can_view(viewer, …)` is executable only by the service role and SECURITY DEFINER
+  functions (2026-12-17). In RLS and client RPCs use `scenelock_visible(…)`, which checks the caller.
+
+## 2a. Spoiler screening (A owns) — implemented
+
+- `screenComment(text, boundaryEpisode, episodes, contextSeasonId?)` in
+  `src/features/discussions/screen.ts` is the one screener. Load `episodes` with
+  `loadScreenEpisodes(showId?)` (`screen-context.ts`, service role): it pages the whole catalog and
+  attaches the moderator-only `spoiler_terms`. It returns null on any load error; treat that as
+  "leave pending / quarantine", never publish.
+- `spoiler_terms` is readable and writable only by moderators/admins; never send a term to a client.
 
 ## 3. Progress (A owns) — ready (not yet run against a live DB)
 
@@ -119,23 +130,59 @@ SceneLock for reviewers. No service-role content is sent through public surfaces
 `<AppealForm targetType targetId />` is ready for removed-content author views; the RPC checks
 ownership and removal, allows one lifetime appeal per target, and the console includes appeals.
 
-## 6. Profiles, roles and creator approval (A owns) — ready (schema) / planned (UI)
+Moderators and admins triage all quarantined content in **Screened out** on /mod.
+`screened_queue(p_after, p_type, p_id)` returns total, has_more and up to 50 items with
+moderation previews and the latest available content.screen_hold reason. Pass the last
+queued_at, target_type and target_id unchanged for the next page. Age uses creation time
+(parent poll for options, last edit for creator pages). Room and event share one event entry.
+Creator pages register as creator_page using user_id as id and allow whole-episode boundaries.
+Reclassify raises the boundary while keeping the item held. Publish (restore) releases it
+through SceneLock and triggers eligible comment reply and mention notifications.
+
+## 6. Profiles, roles and creator approval (A owns) — ready
 
 - B reads `profiles.role`. Only `creator`/`moderator`/`admin` can host public events.
 - Creators are approved manually during the beta. A's admin page sets `role = 'creator'`.
 - B owns the public creator page (`/c/[username]`) and its branding fields. B adds those columns to
   a separate `creator_pages` table rather than to `profiles`.
+- Profile page `/u/[username]` and `/settings` (A). `display_name`, `bio` and `avatar_url` are no
+  longer directly updatable by users: the settings action screens text for spoilers and writes via
+  the service client. `avatar_url` is a storage path in the public `avatars` bucket
+  (`<user id>/<file>.png|jpg|webp`); render it with `avatarUrl()` from
+  `src/features/accounts/avatar.ts`, and `<Avatar name src>` accepts the result.
+- `public.profile_activity_visible(user)` says whether the viewer may see a profile's activity
+  (owner, moderator, or not blocked and either public or an accepted follower via B's
+  `public.is_following`). Use it before listing a user's activity anywhere.
+- **Account deletion:** `deleteAccount` removes the user's avatar files, then deletes the auth user,
+  which cascades to `profiles`. A's `before delete on public.profiles` trigger blanks their comments
+  and writes an audit row inside the same transaction. Every FK to `profiles` must therefore be `on delete cascade` or
+  `set null`; B's tables needing extra cleanup (hosted events, chat text) handle it in their own
+  `before delete on public.profiles` trigger. `/api/account/export` returns the user's own rows
+  through the RLS client; add new user-owned tables to its list in
+  `src/app/api/account/export/route.ts`.
 
-## 7. Notifications (B owns) — interface ready (no-op stub); delivery planned
+### Follows (B owns) - implemented, database verification pending
+
+[public.is_following(viewer uuid, target uuid)](../supabase/migrations/20261217100000_b_follows.sql)
+returns true only for an accepted, unblocked follow visible to the signed-in participant.
+For private activity use `public.is_following(auth.uid(), profile_id)` alongside SceneLock.
+Import [FollowButton](../src/features/social/index.ts) from `@/features/social` and render
+`<FollowButton userId={profile.id} />`. Followees review requests at `/events/following`.
+Creator branding uses episode zero and a catalog show for the required SceneLock foreign key.
+
+## 7. Notifications (B owns) — implemented (database verification pending)
 
 - B creates `notifications` and the server-only helper
   `notify({ userId, kind, payload, boundary })` in `src/features/notifications/notify.ts`.
 - `notify` runs `canView` against the recipient's progress before inserting or sending, and never
   includes spoiler text in email/push subjects.
-- Stub: [notify.ts](../src/features/notifications/notify.ts), `NotifyInput` returns `Promise<void>`.
+- [notify.ts](../src/features/notifications/notify.ts), `NotifyInput` returns `Promise<void>`.
   `NotificationKind` = `reply | mention | moderation_outcome | event_reminder`;
   payload = `{ targetId: string; actorId?: string }` (IDs only); boundary = `SpoilerBoundary`.
-  The server-only stub performs no writes or sends; recipient `canView` checks and delivery remain B5.
+  [In-app delivery](../supabase/migrations/20261217130000_b_notifications.sql) checks both the
+  stored boundary and current published target. Event reminders target RSVP'd events. Other kinds
+  currently require a visible comment ID. The helper silently skips inaccessible targets and errors.
+  The minute job calls `public.enqueue_event_reminders()` where pg_cron is available.
 - A calls `notify` for reply/mention/moderation-outcome notifications. Those are optional for the
   beta.
 
@@ -148,11 +195,12 @@ ownership and removal, allows one lifetime appeal per target, and the console in
   [Header](../src/components/shell/Header.tsx) uses the server client's `auth.getUser()`.
   See docs/handoffs.md for props. A may migrate its plain Tailwind as convenient.
 
-## 9. Analytics (A owns helper; each instruments own features) — ready (DB verification pending)
+## 9. Analytics (A owns helper; each instruments own features) — implemented
 
 - A creates `analytics_events` (no PII beyond user id) and `track(name, props)`.
 - Code: [src/lib/analytics/track.ts](../src/lib/analytics/track.ts) (server-only, typed event names).
-  It is a no-op until A7 adds the table, so B can instrument now.
+  It writes to `analytics_events` with the service client (user id from the session; no API
+  reads or writes). Props are for ids/enums: strings over 64 chars and odd keys are dropped.
 - Event names: `signup`, `progress_set`, `comment_created`, `report_created` (A) and
   `event_created`, `rsvp`, `room_joined`, `chat_sent`, `poll_voted`, `follow` (B).
 
@@ -161,8 +209,9 @@ ownership and removal, allows one lifetime appeal per target, and the console in
 `polls` are scoped to exactly one episode or event; options each carry contract 1 columns.
 B3 uses whole-episode boundaries, including in rooms, and never writes viewer_progress.
 `create_poll` is authenticated (episode: any viewer with sufficient progress; room: event host),
-limited to five creations per rolling hour, and screens text in the database. Arbitrary text stays
-quarantined until A4; only exact generic prompts/answers pass the local conservative screener.
+limited to five creations per rolling hour, and inserts only pending rows. The server screens
+each saved title and label with `screenComment` at its own episode boundary. Only the service
+client applies screening verdicts, conditional on unchanged pending text and boundary.
 `vote_poll(p_poll, p_option)` snapshots saved progress in the database, with null seconds for a
 completed episode. Unique (poll_id,user_id) prevents repeat votes. Raw poll_votes have no API grants.
 `poll_results(poll_id)` is the only result surface: published, SceneLock-safe options only, counting

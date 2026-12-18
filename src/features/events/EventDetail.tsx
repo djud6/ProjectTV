@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReminderToggle } from "@/features/notifications/ReminderToggle";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Badge, Card } from "@/components/ui";
@@ -23,6 +24,7 @@ export async function EventDetail({ id, token }: { id?: string; token?: string }
  const { data: invite } = host ? await db.rpc("host_event_token", { p_event: event.id }) : { data: null };
  return <section className="grid gap-4"><p>{episode?.display_code}</p><h1 className="text-2xl font-bold">{event.title}</h1>
  <Badge>{event.event_status}</Badge>
+ {event.host_id === null && <p>Hosted by a deleted user</p>}
  {host && event.status === "pending" && <p>This event is awaiting screening. Save it again to retry screening.</p>}
  {host && event.status === "quarantined" && <p>This event is hidden pending moderator review.</p>}
  {host && event.status === "removed" && <p>This event was removed.</p>}
@@ -34,5 +36,8 @@ export async function EventDetail({ id, token }: { id?: string; token?: string }
  {host && <Link href={`/events/${event.id}/edit`}>Edit or reschedule</Link>}
  {host && invite && <p>Share invite: <Link href={`/events/invite/${invite}`}>/events/invite/{invite}</Link></p>}
  <EventControls id={event.id} token={token} host={host} attending={!!attending} cancelled={!["scheduled","live"].includes(event.event_status)}/>
+ {attending && event.event_status === "scheduled" && event.status === "published" &&
+   Date.parse(event.starts_at) > Date.now() &&
+   <ReminderToggle eventId={event.id} startsAt={event.starts_at} />}
  </section>;
 }

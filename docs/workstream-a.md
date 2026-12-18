@@ -19,11 +19,11 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 
 - [x] Foundation migration: profiles, catalog, progress, SceneLock functions, blocks, audit log
 - [x] SceneLock pgTAP + vitest suites (18 + 17 cases)
-- [ ] Run `npm run db:start && npm run test:db` on a machine with Docker and confirm the pgTAP suite
-      passes against real Supabase. It was only verified in PGlite with stubbed `auth`.
+- [x] Run `npm run db:start && npm run test:db` on a machine with Docker and confirm the pgTAP suite
+      passes against real Supabase (2026-12-17: 24 files, 588 assertions, all passing).
 - [x] `supabase/seed.sql`: one reality show with 2 editions, 2 seasons, ~10 episodes (incl. a
       special), plus 4 test users (mid-season, not started, finished, moderator) ⇢ B
-- [ ] Generate `src/types/database.ts` and commit ⇢ B
+- [x] Generate `src/types/database.ts` and commit ⇢ B
 
 ## A1. Accounts & onboarding ⇢ B
 
@@ -31,10 +31,10 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
       buttons appear once a provider is chosen (decisions.md) and set in `NEXT_PUBLIC_AUTH_PROVIDERS`.
 - [x] Onboarding: pick username (replace placeholder), choose favourite shows, set progress per show
       (default "not started"); set `onboarded_at`
-- [ ] Profile page `/u/[username]` and edit settings (display name, avatar upload to Storage, bio,
+- [x] Profile page `/u/[username]` and edit settings (display name, avatar upload to Storage, bio,
       private toggle). Private profiles hide activity from non-followers.
-- [ ] Minimum age gate at signup (age decided by founder; see decisions.md)
-- [ ] Account deletion: delete auth user → cascade/anonymize per the privacy policy; export own data
+- [x] Minimum age gate at signup (13; under-16 private by default, minors can't be creators) (age decided by founder; see decisions.md)
+- [x] Account deletion: delete auth user → cascade/anonymize per the privacy policy; export own data
       as JSON
 - **Accept:** a new user can go from signup to a show page with progress set, on a phone-width
   screen.
@@ -54,6 +54,7 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 
 ## A3. Discussions
 
+- [x] Send reply and mention notifications for published comments through `notify()`.
 - [x] `comments` table per contract §1, plus `episode_id`, optional `scene_seconds`, `parent_id`,
       `body`, `edited_at`; RLS policies; rate limit on insert
 - [x] Episode discussion page: thread list for the episode, optional timestamp anchor ("at 23:10"),
@@ -67,17 +68,18 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 
 ## A4. Spoiler screening
 
-- [ ] Server-side screener runs on create/edit (**episode references done** in
-      `src/features/discussions/screen.ts`; spoiler term list still to do): detects references to later episodes (episode
-      codes like "E10"/"episode 10"/"finale", plus an admin-managed per-episode **spoiler term list**,
-      e.g. names of contestants who join or leave later). Hits are raised to the right boundary or
-      `quarantined`.
+- [x] Server-side screener runs on create/edit: detects references to later episodes (codes like
+      "E10"/"episode 10", endgame and outcome wording) plus an admin-managed per-episode **spoiler term
+      list** (`/admin/spoiler-terms`, moderators only). Hits are `quarantined` for moderators, who can
+      reclassify. Every screener caller loads episodes and terms through `loadScreenEpisodes()`.
 - [x] Unscreened or uncertain content is never `published`
-- [ ] Keep it rule-based for the beta; an LLM classifier is a later, optional add-on
+- [x] Keep it rule-based for the beta; an LLM classifier is a later, optional add-on
 - **Accept:** PRD test 3: a comment tagged E2 that mentions E10 is held, and a moderator can
   reclassify it.
 
 ## A5. Reports, moderation, blocking
+
+- [x] Screened out queue for moderators across registered content targets (DB verification pending).
 
 - [x] `reports` table, `reportContent` action, `<ReportButton>` (contract §5) ⇢ B. Interface and
       component and backend implemented; SQL verification pending Docker.
@@ -102,13 +104,17 @@ A5 integration: content tables are registered with `public.register_moderation_t
 
 ## A7. Safety & launch readiness (A leads, B contributes)
 
-- [ ] **Cross-surface leak suite:** for each surface in architecture.md's enforcement table, a test
+- [x] **Cross-surface leak suite:** for each surface in architecture.md's enforcement table, a test
       where a viewer behind the boundary tries API, direct link, search, notification and realtime.
       B writes the cases for B's surfaces; A owns the suite and the CI job.
-- [ ] Rate limits and basic anti-spam on signup/post/report
+- [x] Rate limits and basic anti-spam on signup/post/report (comments 10/min + 60/hour, reports ~10/hour,
+      sign-up honeypot; sign-up/sign-in request limits are Supabase Auth settings: set them in the dashboard)
 - [ ] Legal/policy pages: Terms, Privacy, Community Guidelines, report contact (text from the
       founder; you build the pages)
-- [ ] `analytics_events` + `track()` (contract §9)
+      Draft pages and footer links are ready. Founder copy and contact details pending.
+- [x] `analytics_events` + `track()` (contract §9)
 - [ ] Backup/restore drill on the staging project; written incident checklist
-- [ ] Security pass: authz on every Server Action, no service-role key in client bundles, input
+      (checklist written in docs/runbook.md; local drill passed 2026-12-18 with two procedure fixes recorded there; staging run pending)
+      [Runbook and incident checklist](runbook.md) written. Staging drill pending.
+- [x] Security pass: authz on every Server Action, no service-role key in client bundles, input
       validation, CSP basics

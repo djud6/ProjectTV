@@ -2,7 +2,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { track } from "@/lib/analytics/track";
 import { pollId, pollInput, pollScope, voteInput } from "./schema";
-import { screenPollText } from "./screen";
+import { screenPoll } from "./screen";
 
 async function session() {
  const db = await createClient();
@@ -12,12 +12,11 @@ async function session() {
 }
 export async function createPoll(input: unknown) {
  const p = pollInput.parse(input); const db = await session();
- const statuses = [p.title, ...p.options.map(o => o.label)].map(screenPollText);
- const { error } = await db.rpc("create_poll", {
+ const { data: id, error } = await db.rpc("create_poll", {
   p_episode: p.episodeId, p_event: p.eventId, p_title: p.title, p_options: p.options,
  });
- if (error) throw new Error("Unable to create poll. Check your progress, host access and creation limit.");
- return statuses.includes("quarantined") ? "Submitted for moderation." : "Poll created.";
+ if (error || !id) throw new Error("Unable to create poll. Check your progress, host access and creation limit.");
+ return await screenPoll(id) ? "Poll created." : "Submitted for moderation.";
 }
 export async function votePoll(input: unknown) {
  const p = voteInput.parse(input); const db = await session();

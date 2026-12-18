@@ -40,6 +40,13 @@ describe("screenComment", () => {
     expect(screenComment("ep 4 is where it turns", 8, episodes)).toMatchObject({ action: "hold", referencedOrder: 10 });
   });
 
+  it("holds outcome statements like poll titles before the last episode", () => {
+    for (const text of ["Ruby wins", "Ruby won it all", "Jess is crowned"]) {
+      expect(screenComment(text, 1, episodes)).toMatchObject({ action: "hold" });
+    }
+    expect(screenComment("I won't lie, great episode", 1, episodes)).toEqual({ action: "publish" });
+  });
+
   it("holds endgame wording before the last episode, allows it at the end", () => {
     expect(screenComment("I bet she leaves the villa", 3, episodes)).toMatchObject({ action: "hold" });
     expect(screenComment("the winners deserved it", 10, episodes)).toEqual({ action: "publish" });
@@ -47,5 +54,36 @@ describe("screenComment", () => {
 
   it("doesn't match codes inside other words", () => {
     expect(referencedOrders("lifeS2E1x", episodes)).toEqual([]);
+  });
+
+  it("holds admin spoiler terms before the episode they become safe at", () => {
+    const withTerms = episodes.map((e) => (e.order === 5 ? { ...e, terms: ["Ruby", "Casa Amor"] } : e));
+    expect(screenComment("can't believe ruby is coming", 2, withTerms)).toMatchObject({ action: "hold", referencedOrder: 5 });
+    expect(screenComment("Casa  Amor vibes", 2, withTerms)).toMatchObject({ action: "hold" });
+    expect(screenComment("casa amor vibes", 4, withTerms)).toMatchObject({ action: "hold", referencedOrder: 5 });
+    expect(screenComment("Rubyesque outfit", 2, withTerms)).toEqual({ action: "publish" });
+    expect(screenComment("Ruby is great", 5, withTerms)).toEqual({ action: "publish" });
+  });
+
+  it("screens terms carried by placeholder episodes without matching everything", () => {
+    const withPlaceholder = [...episodes, { order: 11, code: "", seasonId: null, terms: ["Zed"] }];
+    expect(screenComment("a normal comment", 2, withPlaceholder)).toEqual({ action: "publish" });
+    expect(screenComment("zed arrives", 10, withPlaceholder)).toMatchObject({ action: "hold", referencedOrder: 11 });
+  });
+
+  it("matches terms and codes regardless of Unicode composition or width", () => {
+    const withTerms = episodes.map((e) => (e.order === 5 ? { ...e, terms: ["José"] } : e));
+    expect(screenComment("José is coming", 2, withTerms)).toMatchObject({ action: "hold" });
+    expect(screenComment("José is coming", 2, withTerms)).toMatchObject({ action: "hold" });
+    expect(screenComment("Ｓ２Ｅ３ drama", 5, episodes)).toMatchObject({ action: "hold", referencedOrder: 9 });
+  });
+
+  it("fails closed on references it can't place and on a missing catalog", () => {
+    expect(screenComment("wait until E99", 2, episodes)).toMatchObject({ action: "hold" });
+    expect(screenComment("episode 42 though", 2, episodes)).toMatchObject({ action: "hold" });
+    expect(screenComment("S3E1 is going to be wild", 2, episodes)).toMatchObject({ action: "hold" });
+    expect(screenComment("an ordinary comment", 2, [])).toMatchObject({ action: "hold" });
+    // Known, earlier references still publish.
+    expect(screenComment("E1 was fun, and s1e2 too", 3, episodes)).toEqual({ action: "publish" });
   });
 });
