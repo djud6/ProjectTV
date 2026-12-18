@@ -2,7 +2,8 @@
 // admin-managed spoiler term list later. Anything it can't clear is held for a moderator: unscreened
 // or uncertain content is never published.
 
-export type ScreenEpisode = { order: number; code: string; seasonId: string | null };
+/** `terms` are admin-managed spoiler terms that become safe at this episode (spoiler_terms). */
+export type ScreenEpisode = { order: number; code: string; seasonId: string | null; terms?: string[] };
 export type ScreenVerdict =
   | { action: "publish" }
   | { action: "hold"; reason: string; referencedOrder: number | null };
@@ -12,6 +13,12 @@ const endgameWords = /\b(finale|reunion|winners?|wins|won(?!['’]t)|crowned|eli
 
 function escape(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Whole-word, case-insensitive, any run of whitespace between words ("Casa  Amor" still matches).
+function termPattern(term: string) {
+  const body = term.trim().split(/\s+/).map(escape).join("\\s+");
+  return new RegExp(`(^|[^\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}])`, "iu");
 }
 
 /**
@@ -25,6 +32,7 @@ export function referencedOrders(
 ): number[] {
   const hits = new Set<number>();
   for (const e of episodes) {
+    if (!e.code) continue; // a placeholder that only carries spoiler terms
     if (new RegExp(`(^|[^\\w])${escape(e.code)}(?![\\w])`, "i").test(text)) hits.add(e.order);
   }
   for (const m of text.matchAll(/\b(?:e|ep|episode)\.?\s*(\d{1,3})\b/gi)) {
@@ -54,6 +62,13 @@ export function screenComment(
   if (later.length > 0) {
     const ref = later[later.length - 1];
     return { action: "hold", reason: `mentions a later episode (order ${ref})`, referencedOrder: ref };
+  }
+  for (const e of [...episodes].sort((a, b) => b.order - a.order)) {
+    if (e.order <= boundaryEpisode) break;
+    if (e.terms?.some((t) => termPattern(t).test(text))) {
+      // The reason stays generic: it is stored for moderators, but never name the term itself.
+      return { action: "hold", reason: `mentions a spoiler term (safe from order ${e.order})`, referencedOrder: e.order };
+    }
   }
   const lastOrder = Math.max(0, ...episodes.map((e) => e.order));
   if (boundaryEpisode < lastOrder && endgameWords.test(text)) {

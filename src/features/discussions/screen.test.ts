@@ -55,4 +55,19 @@ describe("screenComment", () => {
   it("doesn't match codes inside other words", () => {
     expect(referencedOrders("lifeS2E1x", episodes)).toEqual([]);
   });
+
+  it("holds admin spoiler terms before the episode they become safe at", () => {
+    const withTerms = episodes.map((e) => (e.order === 5 ? { ...e, terms: ["Ruby", "Casa Amor"] } : e));
+    expect(screenComment("can't believe ruby is coming", 2, withTerms)).toMatchObject({ action: "hold", referencedOrder: 5 });
+    expect(screenComment("Casa  Amor vibes", 2, withTerms)).toMatchObject({ action: "hold" });
+    expect(screenComment("casa amor vibes", 4, withTerms)).toMatchObject({ action: "hold", referencedOrder: 5 });
+    expect(screenComment("Rubyesque outfit", 2, withTerms)).toEqual({ action: "publish" });
+    expect(screenComment("Ruby is great", 5, withTerms)).toEqual({ action: "publish" });
+  });
+
+  it("screens terms carried by placeholder episodes without matching everything", () => {
+    const withPlaceholder = [...episodes, { order: 11, code: "", seasonId: null, terms: ["Zed"] }];
+    expect(screenComment("a normal comment", 2, withPlaceholder)).toEqual({ action: "publish" });
+    expect(screenComment("zed arrives", 10, withPlaceholder)).toMatchObject({ action: "hold", referencedOrder: 11 });
+  });
 });
