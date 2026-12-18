@@ -12,17 +12,17 @@ insert into public.episodes (id, show_id, episode_order, display_code, title) va
   ('30000000-0000-0000-0000-0000000000d1', '10000000-0000-0000-0000-0000000000d0', 1, 'E1', 'Villa Arrivals'),
   ('30000000-0000-0000-0000-0000000000d2', '10000000-0000-0000-0000-0000000000d0', 2, 'E2', 'Villa Walkout'),
   ('30000000-0000-0000-0000-0000000000d3', '10000000-0000-0000-0000-0000000000d0', 3, 'E3', '100%_Winner');
-insert into public.viewer_progress (user_id, show_id, episode_order, position_seconds) values
-  ('00000000-0000-0000-0000-0000000000d1', '10000000-0000-0000-0000-0000000000d0', 1, 100),
-  ('00000000-0000-0000-0000-0000000000d2', '10000000-0000-0000-0000-0000000000d0', 3, 0);
+insert into public.viewer_progress (user_id, show_id, episode_order, position_seconds, episode_completed) values
+  ('00000000-0000-0000-0000-0000000000d1', '10000000-0000-0000-0000-0000000000d0', 1, 100, false),
+  ('00000000-0000-0000-0000-0000000000d2', '10000000-0000-0000-0000-0000000000d0', 3, 0, true);
 -- Published by "screening" (no auth.uid()).
 insert into public.comments (author_id, episode_id, body, status, spoiler_episode) values
   ('00000000-0000-0000-0000-0000000000d2', '30000000-0000-0000-0000-0000000000d3', 'zebra twist in E3', 'published', 3);
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated"}', true);
-select is((select count(*)::int from public.search_episode_titles('villa')), 1,
-  'mid in E1 finds only the E1 title');
+select is((select count(*)::int from public.search_episode_titles('villa')), 0,
+  'mid in E1 cannot find the unfinished episode title');
 select ok(not exists (select 1 from public.search_episode_titles('walkout')),
   'mid in E1 cannot find a later title by searching for it');
 select ok(not exists (select 1 from public.comments where body ilike '%zebra%'),

@@ -77,4 +77,13 @@ describe("screenComment", () => {
     expect(screenComment("José is coming", 2, withTerms)).toMatchObject({ action: "hold" });
     expect(screenComment("Ｓ２Ｅ３ drama", 5, episodes)).toMatchObject({ action: "hold", referencedOrder: 9 });
   });
+
+  it("fails closed on references it can't place and on a missing catalog", () => {
+    expect(screenComment("wait until E99", 2, episodes)).toMatchObject({ action: "hold" });
+    expect(screenComment("episode 42 though", 2, episodes)).toMatchObject({ action: "hold" });
+    expect(screenComment("S3E1 is going to be wild", 2, episodes)).toMatchObject({ action: "hold" });
+    expect(screenComment("an ordinary comment", 2, [])).toMatchObject({ action: "hold" });
+    // Known, earlier references still publish.
+    expect(screenComment("E1 was fun, and s1e2 too", 3, episodes)).toEqual({ action: "publish" });
+  });
 });
