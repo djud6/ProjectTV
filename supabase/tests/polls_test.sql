@@ -91,7 +91,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000002',true);
 select throws_ok($$select public.create_poll(null,'b3200000-0000-0000-0000-000000000001','What do you think?','[{"label":"Yes","episode":1},{"label":"No","episode":1}]')$$,'42501','Unavailable','nonhost cannot create room poll');
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
-select lives_ok($$select public.create_poll(null,'b3200000-0000-0000-0000-000000000001','What do you think?','[{"label":"Yes","episode":1},{"label":"No","episode":1}]')$,'host creates room poll');
+select lives_ok($$select public.create_poll(null,'b3200000-0000-0000-0000-000000000001','What do you think?','[{"label":"Yes","episode":1},{"label":"No","episode":1}]')$$,'host creates room poll');
 reset role;
 update public.poll_options set status='published' where poll_id in (select id from public.polls where event_id='b3200000-0000-0000-0000-000000000001');
 update public.polls set status='published' where event_id='b3200000-0000-0000-0000-000000000001';
