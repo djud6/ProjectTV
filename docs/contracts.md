@@ -126,6 +126,15 @@ ownership and removal, allows one lifetime appeal per target, and the console in
 - B owns the public creator page (`/c/[username]`) and its branding fields. B adds those columns to
   a separate `creator_pages` table rather than to `profiles`.
 
+### Follows (B owns) - implemented, database verification pending
+
+[public.is_following(viewer uuid, target uuid)](../supabase/migrations/20261217100000_b_follows.sql)
+returns true only for an accepted, unblocked follow visible to the signed-in participant.
+For private activity use `public.is_following(auth.uid(), profile_id)` alongside SceneLock.
+Import [FollowButton](../src/features/social/index.ts) from `@/features/social` and render
+`<FollowButton userId={profile.id} />`. Followees review requests at `/events/following`.
+Creator branding uses episode zero and a catalog show for the required SceneLock foreign key.
+
 ## 7. Notifications (B owns) — interface ready (no-op stub); delivery planned
 
 - B creates `notifications` and the server-only helper
