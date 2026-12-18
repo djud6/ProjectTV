@@ -102,7 +102,7 @@ A5 integration: content tables are registered with `public.register_moderation_t
 
 ## A7. Safety & launch readiness (A leads, B contributes)
 
-- [ ] **Cross-surface leak suite:** for each surface in architecture.md's enforcement table, a test
+- [x] **Cross-surface leak suite:** for each surface in architecture.md's enforcement table, a test
       where a viewer behind the boundary tries API, direct link, search, notification and realtime.
       B writes the cases for B's surfaces; A owns the suite and the CI job.
 - [x] Rate limits and basic anti-spam on signup/post/report (comments 10/min + 60/hour, reports ~10/hour,

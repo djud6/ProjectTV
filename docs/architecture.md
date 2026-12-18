@@ -88,6 +88,8 @@ The location of a post is **not** proof it's spoiler-free. A comment on E2 can m
 | Notifications, emails, OG previews, share links | `canView()` check at send/render time | B (notifications), A (share previews of comments) |
 | Feeds (following, Watch With Me) | Built from RLS-scoped queries | B |
 
+The [cross-surface leak suite](../supabase/tests/leak_suite_test.sql) exercises these database access paths, including chat replay, under API roles. Run it with `npm run test:db`.
+
 ### Caching
 
 Never cache personalized, boundary-filtered responses across users. When progress changes,
