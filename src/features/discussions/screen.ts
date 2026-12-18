@@ -8,7 +8,7 @@ export type ScreenVerdict =
   | { action: "hold"; reason: string; referencedOrder: number | null };
 
 // Words that usually point at the end of a season. Fine to mention once you're there.
-const endgameWords = /\b(finale|reunion|winners?|won the|eliminated|dumped|walks? out|leaves? the villa)\b/i;
+const endgameWords = /\b(finale|reunion|winners?|wins|won(?!['’]t)|crowned|eliminated|dumped|walks? out|leaves? the villa)\b/i;
 
 function escape(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

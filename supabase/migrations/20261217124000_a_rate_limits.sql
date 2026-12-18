@@ -4,6 +4,10 @@
 create function public.comments_hourly_limit() returns trigger
 language plpgsql set search_path = '' as $$
 begin
+  -- Serialize one author's inserts so concurrent requests can't each see 59 and both commit.
+  if auth.uid() is not null then
+    perform pg_advisory_xact_lock(hashtextextended('comment-rate:' || auth.uid()::text, 0));
+  end if;
   if auth.uid() is not null and (select count(*) from public.comments
       where author_id = auth.uid() and created_at > now() - interval '1 hour') >= 60 then
     raise exception 'comment rate limit exceeded' using errcode = 'P0001', hint = 'rate_limited';

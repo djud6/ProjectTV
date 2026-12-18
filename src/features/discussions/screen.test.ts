@@ -40,6 +40,13 @@ describe("screenComment", () => {
     expect(screenComment("ep 4 is where it turns", 8, episodes)).toMatchObject({ action: "hold", referencedOrder: 10 });
   });
 
+  it("holds outcome statements like poll titles before the last episode", () => {
+    for (const text of ["Ruby wins", "Ruby won it all", "Jess is crowned"]) {
+      expect(screenComment(text, 1, episodes)).toMatchObject({ action: "hold" });
+    }
+    expect(screenComment("I won't lie, great episode", 1, episodes)).toEqual({ action: "publish" });
+  });
+
   it("holds endgame wording before the last episode, allows it at the end", () => {
     expect(screenComment("I bet she leaves the villa", 3, episodes)).toMatchObject({ action: "hold" });
     expect(screenComment("the winners deserved it", 10, episodes)).toEqual({ action: "publish" });
