@@ -23,5 +23,20 @@ select throws_ok($$select public.scenelock_can_view(null,'a7200000-0000-4000-800
   '42501', null, 'anon cannot call scenelock_can_view');
 select ok(public.scenelock_visible('a7200000-0000-4000-8000-000000000010',null,0,null), 'anon still gets show-level visibility');
 reset role;
+
+-- Block and suspension status can't be probed for strangers; your own pairs still work.
+insert into auth.users(id,email) values ('a7200000-0000-4000-8000-000000000003','a72-3@example.test');
+insert into public.blocks(blocker_id,blocked_id) values ('a7200000-0000-4000-8000-000000000002','a7200000-0000-4000-8000-000000000003');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a7200000-0000-4000-8000-000000000001',true);
+select throws_ok($$select public.is_blocked_between('a7200000-0000-4000-8000-000000000002','a7200000-0000-4000-8000-000000000003')$$,
+  '42501', null, 'a user cannot ask whether two other people blocked each other');
+select throws_ok($$select public.is_suspended('a7200000-0000-4000-8000-000000000002')$$, '42501', null, 'a user cannot probe someone else''s suspension');
+select ok(not public.is_blocked_between('a7200000-0000-4000-8000-000000000001','a7200000-0000-4000-8000-000000000002'), 'own pairs still answer');
+select ok(not public.is_suspended('a7200000-0000-4000-8000-000000000001'), 'own suspension still answers');
+select set_config('request.jwt.claim.sub','a7200000-0000-4000-8000-000000000003',true);
+select ok(public.is_blocked_between('a7200000-0000-4000-8000-000000000003','a7200000-0000-4000-8000-000000000002'), 'the blocked person still sees their own block');
+reset role;
+select ok(public.is_blocked_between('a7200000-0000-4000-8000-000000000002','a7200000-0000-4000-8000-000000000003'), 'jobs and the owner role are unaffected');
 select * from finish();
 rollback;

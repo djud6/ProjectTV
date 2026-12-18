@@ -17,7 +17,7 @@ function escape(s: string) {
 
 // Whole-word, case-insensitive, any run of whitespace between words ("Casa  Amor" still matches).
 function termPattern(term: string) {
-  const body = term.trim().split(/\s+/).map(escape).join("\\s+");
+  const body = term.normalize("NFKC").trim().split(/\s+/).map(escape).join("\\s+");
   return new RegExp(`(^|[^\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}])`, "iu");
 }
 
@@ -57,6 +57,8 @@ export function screenComment(
   episodes: ScreenEpisode[],
   contextSeasonId?: string | null,
 ): ScreenVerdict {
+  // Compatibility-normalize so "José" or full-width "Ｓ１Ｅ５" can't slip past a check.
+  text = text.normalize("NFKC");
   const season = contextSeasonId ?? episodes.find((e) => e.order === boundaryEpisode)?.seasonId ?? null;
   const later = referencedOrders(text, episodes, season).filter((o) => o > boundaryEpisode);
   if (later.length > 0) {

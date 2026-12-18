@@ -70,4 +70,11 @@ describe("screenComment", () => {
     expect(screenComment("a normal comment", 2, withPlaceholder)).toEqual({ action: "publish" });
     expect(screenComment("zed arrives", 10, withPlaceholder)).toMatchObject({ action: "hold", referencedOrder: 11 });
   });
+
+  it("matches terms and codes regardless of Unicode composition or width", () => {
+    const withTerms = episodes.map((e) => (e.order === 5 ? { ...e, terms: ["José"] } : e));
+    expect(screenComment("José is coming", 2, withTerms)).toMatchObject({ action: "hold" });
+    expect(screenComment("José is coming", 2, withTerms)).toMatchObject({ action: "hold" });
+    expect(screenComment("Ｓ２Ｅ３ drama", 5, episodes)).toMatchObject({ action: "hold", referencedOrder: 9 });
+  });
 });
