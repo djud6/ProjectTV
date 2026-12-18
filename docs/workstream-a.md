@@ -108,7 +108,9 @@ A5 integration: content tables are registered with `public.register_moderation_t
       sign-up honeypot; sign-up/sign-in request limits are Supabase Auth settings: set them in the dashboard)
 - [ ] Legal/policy pages: Terms, Privacy, Community Guidelines, report contact (text from the
       founder; you build the pages)
+      Draft pages and footer links are ready. Founder copy and contact details pending.
 - [x] `analytics_events` + `track()` (contract §9)
 - [ ] Backup/restore drill on the staging project; written incident checklist
+      [Runbook and incident checklist](runbook.md) written. Staging drill pending.
 - [x] Security pass: authz on every Server Action, no service-role key in client bundles, input
       validation, CSP basics

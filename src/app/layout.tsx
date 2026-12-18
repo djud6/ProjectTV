@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -31,7 +32,17 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">Skip to content</a>
         <Header />
         <main id="main-content" tabIndex={-1} className="app-main">{children}</main>
-        <footer className="site-footer"><div className="shell">Unofficial fan community</div></footer>
+        <footer className="site-footer">
+          <div className="shell flex flex-wrap items-center justify-between gap-3">
+            <span>Unofficial fan community</span>
+            <nav aria-label="Policies and contact" className="flex flex-wrap gap-x-5 underline [&_a]:py-3">
+              <Link href="/terms">Terms</Link>
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/guidelines">Community Guidelines</Link>
+              <Link href="/contact">Contact</Link>
+            </nav>
+          </div>
+        </footer>
       </body>
     </html>
   );
