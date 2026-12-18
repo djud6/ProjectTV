@@ -84,9 +84,7 @@ acceptance remain unverified. Load testing awaits the founder's N.
 - **Accept:** PRD test 5.
 
 B3 validation: unit/schema checks and SQL regression tests cover polling and PRD test 5.
-`supabase/tests/polls_test.sql` passes (2026-12-02); browser acceptance remains unverified. Free
-text is conservatively quarantined until polls switch to A's screener (see handoffs); exact
-generic text can publish.
+The updated pending-row pgTAP cases and browser acceptance remain unverified.
 
 ## B4. Social: follows, creator pages, Watch With Me
 
@@ -109,5 +107,6 @@ generic text can publish.
 
 - [ ] Write leak-suite cases for events, chat, polls, feeds, notifications (A owns the suite)
 - [ ] Mobile performance pass (Lighthouse on show, event and room pages)
-- [ ] Register `chat_message`, `poll`, `poll_option`, `event`, `room` in the moderation registry
-- [ ] Instrument `event_created`, `rsvp`, `room_joined`, `chat_sent`, `poll_voted`, `follow`
+- [x] Register `chat_message`, `poll`, `poll_option`, `event`, `room` in the moderation registry
+      (room reports target events, with a separate room hide policy)
+- [x] Instrument `event_created`, `rsvp`, `room_joined`, `chat_sent`, `poll_voted`, `follow`

@@ -76,9 +76,9 @@ Counts are computed only through poll_results and exclude votes beyond the reade
 hidden options and blocked voters. Votes are immutable and raw records are not API-readable.
 Creation and closing serialize with per-user/poll locks; limit is five polls per rolling hour.
 Polls use saved progress in rooms, since the room-position exception covers chat only. Initial
-poll/option boundaries are whole episodes. Pending is the schema default; the provisional screener
-publishes only exact generic text and quarantines all uncertainty. The same rule is enforced in the
-DB so direct RPC clients cannot self-publish.
+poll/option boundaries are whole episodes. As of 2026-12-17, direct RPC calls leave all rows pending.
+The server screens each saved row independently and applies option verdicts before the title
+so readers cannot see the poll while its options are being screened.
 
 ## Open questions (founder / team)
 

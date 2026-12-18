@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { track } from "@/lib/analytics/track";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,6 +18,7 @@ async function changeFollow(input: unknown, action: "follow" | "unfollow" | "acc
     : action === "remove" ? rows.delete().match({ follower_id: target, followee_id: user.id })
     : rows.delete().match(action === "decline" ? request : outgoing));
   if (error && error.code !== "23505") throw new Error("Unable to change follow.");
+  if (!error && action === "follow") await track("follow", { followeeId: target });
   revalidatePath("/", "layout");
 }
 
