@@ -64,6 +64,7 @@ B1 validation: `npm run check` covers schemas and pure helpers. The pgTAP suite 
 - [x] Graceful reconnect UI; "room ended" state then `<ProgressPrompt>` ⇠ A2
 - [ ] Load test: script N simulated clients in one room (agree N with the founder), measure delivery
       latency and failures; record results in decisions.md
+      See [load-test instructions](load-test.md) for scripts/load-test-room.mjs. Founder-sized run pending.
 - **Accept:** two+ clients exchange messages reliably; a participant behind the room position never
   receives later messages.
 
