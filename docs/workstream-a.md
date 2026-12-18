@@ -19,11 +19,11 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 
 - [x] Foundation migration: profiles, catalog, progress, SceneLock functions, blocks, audit log
 - [x] SceneLock pgTAP + vitest suites (18 + 17 cases)
-- [ ] Run `npm run db:start && npm run test:db` on a machine with Docker and confirm the pgTAP suite
-      passes against real Supabase. It was only verified in PGlite with stubbed `auth`.
+- [x] Run `npm run db:start && npm run test:db` on a machine with Docker and confirm the pgTAP suite
+      passes against real Supabase (2026-12-17: 24 files, 588 assertions, all passing).
 - [x] `supabase/seed.sql`: one reality show with 2 editions, 2 seasons, ~10 episodes (incl. a
       special), plus 4 test users (mid-season, not started, finished, moderator) ⇢ B
-- [ ] Generate `src/types/database.ts` and commit ⇢ B
+- [x] Generate `src/types/database.ts` and commit ⇢ B
 
 ## A1. Accounts & onboarding ⇢ B
 
