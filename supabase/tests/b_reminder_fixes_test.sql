@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(5);
+select plan(8);
 
 insert into public.events(id,host_id,author_id,episode_id,title,starts_at,host_time_zone,visibility,status)
 values ('b5000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000004',
@@ -33,6 +33,19 @@ select public.enqueue_event_reminders();
 select public.enqueue_event_reminders();
 select is((select count(*) from public.notifications where target_id='b5000000-0000-0000-0000-000000000003'),
   2::bigint,'new start time gets exactly one more reminder');
+
+-- Reproduce the committed state when an old worker finishes after rescheduling.
+update public.events set starts_at=now()+interval '14 minutes' where id='b5000000-0000-0000-0000-000000000003';
+update public.event_reminders set sent_at=now(), sent_for_starts_at=now()+interval '12 minutes'
+where event_id='b5000000-0000-0000-0000-000000000003';
+select public.enqueue_event_reminders();
+select is((select count(*) from public.notifications where target_id='b5000000-0000-0000-0000-000000000003'),
+  3::bigint,'late delivery for the old start does not suppress the new reminder');
+select is((select sent_for_starts_at from public.event_reminders where event_id='b5000000-0000-0000-0000-000000000003'),
+  now()+interval '14 minutes','worker records the start it delivered for');
+select public.enqueue_event_reminders();
+select is((select count(*) from public.notifications where target_id='b5000000-0000-0000-0000-000000000003'),
+  3::bigint,'current start is not delivered twice');
 
 select * from finish();
 rollback;

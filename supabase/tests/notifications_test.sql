@@ -46,7 +46,7 @@ select is((select count(*) from public.event_reminders),0::bigint,'other prefere
 reset role;
 insert into public.blocks(blocker_id,blocked_id) values
  ('a0000000-0000-0000-0000-000000000004','a0000000-0000-0000-0000-000000000001');
-update public.event_reminders set sent_at=null;
+update public.event_reminders set sent_at=null, sent_for_starts_at=null;
 select public.enqueue_event_reminders();
 select is((select count(*) from public.notifications),2::bigint,'host block prevents delivery');
 set local role authenticated;

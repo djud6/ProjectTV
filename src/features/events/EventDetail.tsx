@@ -38,6 +38,6 @@ export async function EventDetail({ id, token }: { id?: string; token?: string }
  <EventControls id={event.id} token={token} host={host} attending={!!attending} cancelled={!["scheduled","live"].includes(event.event_status)}/>
  {attending && event.event_status === "scheduled" && event.status === "published" &&
    Date.parse(event.starts_at) > Date.now() &&
-   <ReminderToggle eventId={event.id} />}
+   <ReminderToggle eventId={event.id} startsAt={event.starts_at} />}
  </section>;
 }
