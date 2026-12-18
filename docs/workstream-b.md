@@ -111,6 +111,10 @@ scheduling and browser flows await verification.
 
 - [x] Write leak-suite cases for events, chat, polls, feeds, notifications (A owns the suite)
 - [ ] Mobile performance pass (Lighthouse on show, event and room pages)
+      First local run (2026-12-17, Lighthouse 12 mobile, production build, noisy dev machine): show page
+      perf 94 / a11y 96, /events 78–92, /shows 72–75; LCP ~2.2 s and CLS 0 everywhere. Most blocking
+      time was unattributable (machine load), not our scripts. Still to do: room page (needs a signed-in
+      session) and a rerun on staging.
 - [x] Register `chat_message`, `poll`, `poll_option`, `event`, `room` in the moderation registry
       (room reports target events, with a separate room hide policy)
 - [x] Instrument `event_created`, `rsvp`, `room_joined`, `chat_sent`, `poll_voted`, `follow`
