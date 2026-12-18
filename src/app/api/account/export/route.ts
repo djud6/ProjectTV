@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
-type Table = keyof Database["public"]["Tables"];
+type Table = keyof Database["public"]["Tables"] | "notifications" | "event_reminders";
 
 // Each table, the column that marks a row as the user's own, a key that is unique among the user's
 // rows (stable paging), and the columns to read ("*" unless the table has column-level grants).
@@ -18,6 +18,8 @@ const ownRows: [Table, string, string, string?][] = [
   ["blocks", "blocker_id", "blocked_id"],
   ["events", "host_id", "id", eventColumns],
   ["rsvps", "user_id", "event_id"],
+  ["notifications", "user_id", "id"],
+  ["event_reminders", "user_id", "event_id"],
   ["room_participants", "user_id", "event_id"],
   ["chat_messages", "author_id", "id"],
   ["polls", "author_id", "id"],

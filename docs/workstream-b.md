@@ -97,11 +97,14 @@ The updated pending-row pgTAP cases and browser acceptance remain unverified.
 
 ## B5. Notifications
 
-- [ ] `notifications` table + `notify()` helper with `canView` check (contract §7)
-- [ ] In-app notification list; opt-in event reminders (e.g. 15 min before) via a scheduled job
+- [x] `notifications` table + `notify()` helper with `canView` check (contract §7)
+- [x] In-app notification list; opt-in event reminders (e.g. 15 min before) via a scheduled job
       (Supabase cron or Vercel cron)
 - [ ] Email reminders only if an email provider is chosen; subjects contain no spoiler text
-- [ ] Leak tests: a notification about locked content is never created or sent
+- [x] Leak tests: a notification about locked content is never created or sent
+
+B5 validation: in-app only while the email provider decision is open. The pgTAP suite, cron
+scheduling and browser flows await verification.
 
 ## B6. Launch readiness (with A)
 
