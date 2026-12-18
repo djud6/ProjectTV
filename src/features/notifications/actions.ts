@@ -12,6 +12,16 @@ export async function markRead(id: string) {
   revalidatePath("/", "layout");
 }
 
+export async function markAllRead() {
+  const db = await createClient();
+  const { data: { user } } = await db.auth.getUser();
+  if (!user) return;
+  const { error } = await db.from("notifications").update({ read_at: new Date().toISOString() })
+    .eq("user_id", user.id).is("read_at", null);
+  if (error) throw new Error("Could not mark notifications as read.");
+  revalidatePath("/", "layout");
+}
+
 export async function setReminder(id: string, enabled: boolean) {
   const event_id = z.string().uuid().parse(id);
   const db = await createClient();
@@ -19,6 +29,10 @@ export async function setReminder(id: string, enabled: boolean) {
   const { error } = z.boolean().parse(enabled)
     ? await reminders.insert({ event_id })
     : await reminders.delete().eq("event_id", event_id);
-  if (error && error.code !== "23505") throw new Error("Could not update reminder.");
+  if (enabled && error?.code === "42501") {
+    return "Reminders are unavailable. The event may have started. Refresh to check its status.";
+  }
+  if (error && error.code !== "23505") return "Could not update your reminder. Please try again.";
   revalidatePath(`/events/${event_id}`);
+  return null;
 }
