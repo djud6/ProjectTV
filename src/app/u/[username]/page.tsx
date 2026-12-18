@@ -19,26 +19,21 @@ type ActivityComment = {
 const one = <T,>(value: T | T[] | null | undefined) => (Array.isArray(value) ? value[0] : value) ?? undefined;
 
 async function loadProfile(username: string) {
-  if (!/^[A-Za-z0-9_]{3,30}$/.test(username)) return { db: await createClient(), profile: null };
+  const byId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(username);
+  if (!byId && !/^[A-Za-z0-9_]{3,30}$/.test(username)) return { db: await createClient(), profile: null };
   const db = await createClient();
   // RLS hides profiles the viewer reported; a missing and a hidden profile look the same.
   const { data } = await db.from("profiles")
     .select("id, username, display_name, bio, avatar_url, is_private, role, created_at")
-    .eq("username", username).maybeSingle();
+    .eq(byId ? "id" : "username", username).maybeSingle();
   return { db, profile: data };
 }
 
-// Username only, and only once the profile is known to exist: an arbitrary /u/<text> URL must not
-// echo its text into titles or link previews. Bios are screened, but metadata travels far.
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { profile } = await loadProfile((await params).username);
-  const title = profile ? `@${profile.username}` : "Profile";
-  return {
-    title: `${title} · SceneTalk`,
-    openGraph: { title: `${title} on SceneTalk`, description: "Spoiler-safe discussion on SceneTalk." },
-    robots: { index: false },
-  };
-}
+export const metadata: Metadata = {
+  title: "Profile · SceneTalk",
+  openGraph: { title: "Profile on SceneTalk", description: "Spoiler-safe discussion on SceneTalk." },
+  robots: { index: false },
+};
 
 function Unavailable() {
   return <main className="mx-auto max-w-xl space-y-2 p-6">
@@ -53,12 +48,19 @@ export default async function ProfilePage({ params }: Props) {
   const { data: { user } } = await db.auth.getUser();
   const isSelf = user?.id === profile.id;
   if (user && !isSelf) {
-    const { data: blocked } = await db.rpc("is_blocked_between", { a: user.id, b: profile.id });
-    if (blocked) return <main className="mx-auto max-w-xl space-y-4 p-6">
-      <h1 className="text-2xl font-semibold">This profile isn&apos;t available</h1>
-      <p>One of you has blocked the other.</p>
-      <BlockButton userId={profile.id} />
-    </main>;
+    const { data: blocked, error } = await db.rpc("is_blocked_between", { a: user.id, b: profile.id });
+    if (error || blocked == null) return <Unavailable />;
+    if (blocked) {
+      // Only the viewer who created a block needs the unblock control.
+      const { data: ownBlock } = await db.from("blocks").select("blocked_id")
+        .eq("blocker_id", user.id).eq("blocked_id", profile.id).maybeSingle();
+      if (!ownBlock) return <Unavailable />;
+      return <main className="mx-auto max-w-xl space-y-4 p-6">
+        <h1 className="text-2xl font-semibold">This profile isn&apos;t available</h1>
+        <p>You blocked this profile.</p>
+        <BlockButton userId={profile.id} />
+      </main>;
+    }
   }
 
   // Signed-out visitors see the card only; activity needs an account (and SceneLock progress).
@@ -99,7 +101,7 @@ export default async function ProfilePage({ params }: Props) {
 
     {!activityVisible ? (
       <p className="rounded border p-4 text-sm">
-        {!user ? <><Link className="underline" href={`/sign-in?next=/u/${profile.username}`}>Sign in</Link> to see favourites and recent comments.</>
+        {!user ? <><Link className="underline" href={`/sign-in?next=/u/${profile.id}`}>Sign in</Link> to see favourites and recent comments.</>
           : "This profile is private. Only approved followers see their favourites and recent comments."}
       </p>
     ) : <>

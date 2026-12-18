@@ -22,7 +22,7 @@ export default async function SettingsPage() {
       <Avatar name={profile.display_name || profile.username} src={avatarUrl(profile.avatar_url)} />
       <div>
         <h1 className="text-2xl font-semibold">Settings</h1>
-        <Link className="text-sm underline" href={`/u/${profile.username}`}>View your profile</Link>
+        <Link className="text-sm underline" href={`/u/${user.id}`}>View your profile</Link>
       </div>
     </header>
     <section aria-labelledby="profile-heading" className="space-y-4">
