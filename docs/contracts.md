@@ -150,16 +150,19 @@ Import [FollowButton](../src/features/social/index.ts) from `@/features/social` 
 `<FollowButton userId={profile.id} />`. Followees review requests at `/events/following`.
 Creator branding uses episode zero and a catalog show for the required SceneLock foreign key.
 
-## 7. Notifications (B owns) — interface ready (no-op stub); delivery planned
+## 7. Notifications (B owns) — implemented (database verification pending)
 
 - B creates `notifications` and the server-only helper
   `notify({ userId, kind, payload, boundary })` in `src/features/notifications/notify.ts`.
 - `notify` runs `canView` against the recipient's progress before inserting or sending, and never
   includes spoiler text in email/push subjects.
-- Stub: [notify.ts](../src/features/notifications/notify.ts), `NotifyInput` returns `Promise<void>`.
+- [notify.ts](../src/features/notifications/notify.ts), `NotifyInput` returns `Promise<void>`.
   `NotificationKind` = `reply | mention | moderation_outcome | event_reminder`;
   payload = `{ targetId: string; actorId?: string }` (IDs only); boundary = `SpoilerBoundary`.
-  The server-only stub performs no writes or sends; recipient `canView` checks and delivery remain B5.
+  [In-app delivery](../supabase/migrations/20261217130000_b_notifications.sql) checks both the
+  stored boundary and current published target. Event reminders target RSVP'd events. Other kinds
+  currently require a visible comment ID. The helper silently skips inaccessible targets and errors.
+  The minute job calls `public.enqueue_event_reminders()` where pg_cron is available.
 - A calls `notify` for reply/mention/moderation-outcome notifications. Those are optional for the
   beta.
 

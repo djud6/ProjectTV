@@ -28,6 +28,7 @@ a decision, strike it through and add the new one; don't delete history.
 | 2026-12-17 | A1: profile display name and bio must pass the spoiler screener at boundary 0 (no episode references or results wording) and are written only by the settings action. Avatars are storage paths, not URLs. Private profiles hide favourites and recent comments on the profile page from non-followers; comments still appear in episode threads. Account deletion blanks comment text (threads keep their shape) and deletes everything else. | Profile text has no spoiler boundary and is shown to everyone. Hiding a private user's comments from threads would break discussions. |
 | 2026-12-17 (Workstream B) | Store one follow per directed pair. Private requests start pending, only the recipient can accept, and decline or cancellation deletes the row. Blocking deletes both directions. | Only accepted follows grant access or populate feeds. Unblocking never restores past access. |
 | 2026-12-17 (Workstream B) | On host deletion, cancel upcoming parties and end any still-open rooms whose start time has passed. Preserve ended and cancelled events. | Only terminal events can have a null host, so room actions always require an identifiable host. |
+| 2026-12-17 (Workstream B) | Store IDs and spoiler boundaries for in-app alerts. Tie reminder opt-ins to RSVPs and recheck published targets on delivery and read. | Removing an RSVP cancels its reminder. Progress rollback, blocks and moderation can hide previously delivered alerts. |
 
 ## Design notes
 

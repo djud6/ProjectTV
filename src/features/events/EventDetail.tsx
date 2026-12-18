@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReminderToggle } from "@/features/notifications/ReminderToggle";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Badge, Card } from "@/components/ui";
@@ -35,5 +36,7 @@ export async function EventDetail({ id, token }: { id?: string; token?: string }
  {host && <Link href={`/events/${event.id}/edit`}>Edit or reschedule</Link>}
  {host && invite && <p>Share invite: <Link href={`/events/invite/${invite}`}>/events/invite/{invite}</Link></p>}
  <EventControls id={event.id} token={token} host={host} attending={!!attending} cancelled={!["scheduled","live"].includes(event.event_status)}/>
+ {attending && event.event_status === "scheduled" && event.status === "published" &&
+   <ReminderToggle eventId={event.id} />}
  </section>;
 }

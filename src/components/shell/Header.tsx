@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { UnreadBadge } from "@/features/notifications/UnreadBadge";
 import { SignOutButton } from "@/features/accounts/SignOutButton";
 import { SearchBox } from "@/features/search/SearchBox";
 import { createClient } from "@/lib/supabase/server";
@@ -14,6 +15,7 @@ export async function Header() {
         <Link href="/shows">Shows</Link>
         <Link href="/events">Events</Link>
         <Link href="/profile">Profile</Link>
+        {signedIn && <Link href="/notifications">Alerts <UnreadBadge /></Link>}
       </nav>
       <SearchBox />
       <nav aria-label="Account" className="account-nav">
