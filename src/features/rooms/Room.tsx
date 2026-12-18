@@ -66,8 +66,11 @@ export function Room({ id, userId, host, showId, label, episode, rewatch, editio
     else void refresh();
    });
   const presence = db.channel(`room:${id}`, { config: { private: true, presence: { key: userId } } })
-   .on("presence", { event: "sync" }, () => setPresent(Object.keys(presence.presenceState())))
-   .subscribe(async status => { if (status === "SUBSCRIBED") await presence.track({ user_id: userId }); });
+   .on("presence", { event: "sync" }, () => setPresent(Object.keys(presence.presenceState())));
+  // Private channels authorize with the user's JWT; make sure Realtime has it before joining.
+  void db.realtime.setAuth().then(() => presence.subscribe(async status => {
+   if (status === "SUBSCRIBED") await presence.track({ user_id: userId });
+  }));
   return () => {
    connected.current = false; invalidate();
    void db.removeChannel(changes); void db.removeChannel(presence);

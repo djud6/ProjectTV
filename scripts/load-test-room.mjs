@@ -85,6 +85,8 @@ async function join(index) {
   const participant = { db, id: user.id };
   clients.push(participant);
   await checked(db.auth.signInWithPassword({ email, password }));
+  // Private channels authorize with the user's JWT; without this Realtime sees the anon key.
+  await db.realtime.setAuth();
   await checked(db.rpc("rsvp_event", { p_event: event, p_token: token }));
   const room = await checked(db.from("events")
     .select("spoiler_mode,event_status,chat_paused,room_episode,room_seconds,room_edition_id")
