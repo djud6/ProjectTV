@@ -465,18 +465,21 @@ export type Database = {
           event_id: string
           minutes_before: number
           sent_at: string | null
+          sent_for_starts_at: string | null
           user_id: string
         }
         Insert: {
           event_id: string
           minutes_before?: number
           sent_at?: string | null
+          sent_for_starts_at?: string | null
           user_id?: string
         }
         Update: {
           event_id?: string
           minutes_before?: number
           sent_at?: string | null
+          sent_for_starts_at?: string | null
           user_id?: string
         }
         Relationships: [
