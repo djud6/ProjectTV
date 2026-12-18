@@ -32,6 +32,14 @@ a decision, strike it through and add the new one; don't delete history.
 | 2026-12-17 | A7 security pass: `scenelock_can_view` is no longer executable by `anon`/`authenticated`; clients use `scenelock_visible`, now SECURITY DEFINER (answers for `auth.uid()` only). The rule and the SceneLock suite are unchanged. **Needs B's review** (shared SceneLock function). Security headers + basic CSP in `next.config.ts`. | The open function let anyone binary-search another user's viewing progress. Follow-ups: `is_blocked_between(a,b)` and `is_suspended(uid)` are still callable for arbitrary users (reveal block/suspension status); tightening them needs every policy call site checked. |
 | 2026-12-17 | `is_blocked_between(a,b)` and `is_suspended(uid)` refuse calls made in an API role (`anon`/`authenticated`) about other people (42501); own pairs, moderators, service role and jobs unchanged. **Needs B's review** (shared foundation function). Screener text is NFKC-normalised. | Closes the block/suspension-status oracles noted in the security pass. Every policy passes the caller as one side; the full suite and leak suite pass. |
 | 2026-12-17 | B tracks reminder delivery against the scheduled start captured by the worker. | A late delivery for an earlier start cannot suppress the rescheduled reminder. |
+| 2026-12-17 | Founder direction: use TikTok as the reference for open product-policy questions (13+ minimum, age-based teen privacy defaults, regional differences). | Recorded from the integrate checkout. |
+| 2026-12-18 | Tech lead: minimum age **13**. Under-16 accounts start private; under-18s get `minor_until` (first of the month after their 18th birthday; no birth date stored) and can't be approved as creators, so they can't host public events. | TikTok model, minimal data. Supersedes the provisional 13 above. Regional rules (e.g. 16 for some EU countries) to revisit before opening beyond invite-only. |
+| 2026-12-18 | Tech lead: moderators triage everything the screener holds, via a "Screened out" queue in `/mod`. | Closes "who triages auto-quarantined events?"; quarantined content was otherwise invisible to everyone. |
+| 2026-12-18 | Tech lead: reminders are **in-app only** for the beta; no email provider. | Avoids a vendor and spoiler-safe subject handling until there's demand; revisit after the beta. |
+| 2026-12-18 | Tech lead: load-test target **50 concurrent users per room, up to 10 rooms**. | Invite-only beta; well above expected watch-party size. Raise before public launch. |
+| 2026-12-18 | Tech lead: the uncommitted A2 re-implementation in the main checkout (`a/onboarding`, stale base) is superseded by main's reviewed A2 and the combined branch; don't merge it. | Avoid two diverging show pages/title gates; the combined branch has the stricter title fix. |
+| 2026-12-18 | Tech lead: integrate via a **pull request** from the combined branch, not a direct push. | AGENTS.md requires the other developer's review for shared SceneLock/foundation changes (two are in this batch). |
+| 2026-12-18 | Policy pages stay **draft** until the founder supplies the text; launch is blocked on it. | Engineering shouldn't author legal terms. |
 
 ## Design notes
 
@@ -90,10 +98,10 @@ so readers cannot see the poll while its options are being screened.
 - [ ] Weekly hours each developer can commit, and the hosting budget.
 - [ ] Which reality-TV shows and regions first? Is there a confirmed January 2027 schedule?
 - [ ] Catalog source: hand-entered, or an API (e.g. TMDB/TVmaze)? Check licence/attribution terms.
-- [ ] Minimum age for accounts, and safeguards for minors.
-- [ ] Target concurrent users per room for the load test, and the max number of concurrent rooms.
+- [x] Minimum age for accounts, and safeguards for minors (13; see 2026-12-18).
+- [x] Target concurrent users per room for the load test, and the max number of concurrent rooms (50 / 10; 2026-12-18).
 - [ ] Who handles moderation shifts, incidents and creator support during the beta?
 - [ ] Social login provider(s): Google? Apple? Discord?
-- [ ] Email provider for reminders (or in-app only for the beta).
+- [x] Email provider for reminders (in-app only for the beta; 2026-12-18).
 - [ ] Ownership/equity/IP assignment between the founders, documented before outside users join.
 - [ ] Trademark/domain check on "SceneTalk".

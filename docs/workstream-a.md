@@ -33,7 +33,7 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
       (default "not started"); set `onboarded_at`
 - [x] Profile page `/u/[username]` and edit settings (display name, avatar upload to Storage, bio,
       private toggle). Private profiles hide activity from non-followers.
-- [x] Minimum age gate at signup (age decided by founder; see decisions.md)
+- [x] Minimum age gate at signup (13; under-16 private by default, minors can't be creators) (age decided by founder; see decisions.md)
 - [x] Account deletion: delete auth user → cascade/anonymize per the privacy policy; export own data
       as JSON
 - **Accept:** a new user can go from signup to a show page with progress set, on a phone-width

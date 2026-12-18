@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { loadScreenEpisodes } from "../discussions/screen-context";
 import { setProgress } from "../progress/actions";
-import { onboardingInput, type OnboardingInput, type OnboardingState } from "./onboarding-schema";
+import { onboardingInput, teenDefaults, type OnboardingInput, type OnboardingState } from "./onboarding-schema";
 import { screenProfileText, usernameWords } from "./profile-schema";
 
 export async function completeOnboarding(input: OnboardingInput): Promise<OnboardingState> {
@@ -44,8 +44,11 @@ export async function completeOnboarding(input: OnboardingInput): Promise<Onboar
     if (error) return { error: "Could not save favourites. Please retry." };
   }
   // These columns aren't client-writable: only this action sets them, after the checks above.
+  const teen = teenDefaults(parsed.data.birthDate, new Date());
   const { error } = await createServiceClient().from("profiles").update({
     username: parsed.data.username,
+    minor_until: teen.minorUntil,
+    ...(teen.startPrivate ? { is_private: true } : {}),
     age_confirmed_at: new Date().toISOString(),
     onboarded_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),

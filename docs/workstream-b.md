@@ -62,7 +62,7 @@ B1 validation: `npm run check` covers schemas and pure helpers. The pgTAP suite 
       room; each writes `audit_events`
 - [x] Per-user chat rate limit; message length cap; `<ReportButton targetType="chat_message">` ⇠ A5
 - [x] Graceful reconnect UI; "room ended" state then `<ProgressPrompt>` ⇠ A2
-- [ ] Load test: script N simulated clients in one room (agree N with the founder), measure delivery
+- [ ] Load test: script N simulated clients in one room (N = 50 per room, up to 10 rooms; decisions.md 2026-12-18), measure delivery
       latency and failures; record results in decisions.md
       See [load-test instructions](load-test.md) for scripts/load-test-room.mjs. Founder-sized run pending.
 - **Accept:** two+ clients exchange messages reliably; a participant behind the room position never
@@ -101,7 +101,8 @@ The updated pending-row pgTAP cases and browser acceptance remain unverified.
 - [x] `notifications` table + `notify()` helper with `canView` check (contract §7)
 - [x] In-app notification list; opt-in event reminders (e.g. 15 min before) via a scheduled job
       (Supabase cron or Vercel cron)
-- [ ] Email reminders only if an email provider is chosen; subjects contain no spoiler text
+- [x] Email reminders only if an email provider is chosen; subjects contain no spoiler text
+      (decided 2026-12-18: in-app only for the beta, no provider; nothing to build)
 - [x] Leak tests: a notification about locked content is never created or sent
 
 B5 validation: in-app only while the email provider decision is open. The pgTAP suite, cron

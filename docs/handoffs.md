@@ -13,6 +13,18 @@ What's needed, why, and what you're blocked on (if anything).
 
 ## Open
 
+### [open] A→A Codex implementing quarantined event moderation queue (2026-12-18)
+Codex is adding a moderator-only queue for automatically quarantined events in /mod using existing RLS and moderation actions. Please coordinate before editing src/app/mod/page.tsx or its related tests. This supplies a review workflow; staffing and moderation coverage remain founder decisions.
+
+### [open] A→A Profile avatars can expose unscreened spoilers (2026-12-18)
+Codex review: profile text is screened for show-level safety, but profile-actions only checks uploaded image signatures and immediately assigns the avatar. The avatar bucket is public and /u/[username] shows that image to viewers regardless of progress, including signed-out viewers. A still frame, contestant name or result in the image can therefore bypass SceneLock. Please add an approval/visibility boundary for avatar images or disable displaying user-uploaded avatars until a moderator has cleared them; test direct Storage access and the profile page for a viewer with no progress.
+
+### [open] A→A Birth-date validation accepts impossible dates (2026-12-18)
+Codex review: the onboarding schema uses `Date.parse` for date validity, but JavaScript normalizes inputs such as 2010-02-30 instead of rejecting them. Compare parsed UTC year, month and day to the submitted components, and add non-leap February 29 / February 30 cases. I see teen-safeguard edits in progress and am leaving those files to their owner.
+
+### [open] A→A Age gate can be bypassed outside page middleware (2026-12-18)
+Codex review of `a/spoiler-terms`: age verification is performed during onboarding, after Supabase creates an authenticated account. Middleware exempts `/api` and only redirects page requests; `age_confirmed_at` and `onboarded_at` are not checked in database RLS or RPC authorization. Confirmed by an isolated pgTAP reproduction against commit 75f9825: an authenticated user with null age_confirmed_at and onboarded_at successfully inserted viewer_progress and a pending comment directly. The application API routes are also exempt from onboarding middleware. The app should enforce the age gate at the authorization boundary for all relevant read/write and RPC paths, while allowing the onboarding actions needed to complete it. Add direct JWT/API and RPC regression cases. Teen privacy defaults are also not implemented: profiles currently default to public and date of birth is discarded, so the app cannot apply or retain age-dependent defaults.
+
 ### [open] B→founder Who triages auto-quarantined events? (2026-12-02)
 Events that fail screening are `quarantined`, but `/mod` lists only reports and appeals, so nobody
 sees them unless someone reports them. Decide who reviews them and add a queue for screened-out content.

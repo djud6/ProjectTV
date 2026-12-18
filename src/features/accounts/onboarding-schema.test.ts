@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageOn, minimumAge, onboardingInput } from "./onboarding-schema";
+import { ageOn, minimumAge, onboardingInput, teenDefaults } from "./onboarding-schema";
 
 const showId = "11111111-1111-4111-8111-111111111111";
 describe("onboarding validation", () => {
@@ -33,5 +33,18 @@ describe("ageOn", () => {
   it("counts a birthday only once it has happened", () => {
     expect(ageOn("2010-06-15", new Date("2023-06-14T12:00:00Z"))).toBe(12);
     expect(ageOn("2010-06-15", new Date("2023-06-15T00:00:00Z"))).toBe(13);
+  });
+});
+
+describe("teenDefaults", () => {
+  const today = new Date("2026-12-18T12:00:00Z");
+  it("leaves adults alone", () => {
+    expect(teenDefaults("2000-03-04", today)).toEqual({ minorUntil: null, startPrivate: false });
+  });
+  it("makes under-16s private and records only the month after they turn 18", () => {
+    expect(teenDefaults("2012-03-04", today)).toEqual({ minorUntil: "2030-04-01", startPrivate: true });
+  });
+  it("records 16- and 17-year-olds as minors without forcing privacy", () => {
+    expect(teenDefaults("2009-12-31", today)).toEqual({ minorUntil: "2028-01-01", startPrivate: false });
   });
 });

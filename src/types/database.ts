@@ -1073,6 +1073,7 @@ export type Database = {
           display_name: string | null
           id: string
           is_private: boolean
+          minor_until: string | null
           onboarded_at: string | null
           role: Database["public"]["Enums"]["app_role"]
           suspended_until: string | null
@@ -1087,6 +1088,7 @@ export type Database = {
           display_name?: string | null
           id: string
           is_private?: boolean
+          minor_until?: string | null
           onboarded_at?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           suspended_until?: string | null
@@ -1101,6 +1103,7 @@ export type Database = {
           display_name?: string | null
           id?: string
           is_private?: boolean
+          minor_until?: string | null
           onboarded_at?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           suspended_until?: string | null
@@ -1664,6 +1667,10 @@ export type Database = {
       }
       is_following: {
         Args: { target: string; viewer: string }
+        Returns: boolean
+      }
+      is_minor: {
+        Args: { p_user: string }
         Returns: boolean
       }
       is_moderator: {

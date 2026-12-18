@@ -45,7 +45,7 @@ export function OnboardingForm({ username, shows, favourites, progress }: {
       <label className="block">Date of birth
         <input className={field} name="birthDate" type="date" required autoComplete="bday" aria-describedby="birth-help" />
       </label>
-      <p id="birth-help" className="text-sm">You need to be at least {minimumAge}. We only use this to check your age and don&apos;t store it.</p>
+      <p id="birth-help" className="text-sm">You need to be at least {minimumAge}. We use it to check your age and set safer defaults for teens; we don&apos;t store your date of birth.</p>
       <h2 className="text-xl font-semibold">Favourite shows</h2>
       <p className="text-sm">Choose any you like, or skip for now. Progress defaults to not started. Use episode codes to avoid spoilers.</p>
       {shows.length === 0 && <p>No shows are available yet. You can add favourites later.</p>}

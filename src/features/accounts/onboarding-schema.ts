@@ -13,6 +13,19 @@ export function ageOn(birthDate: string, today: Date): number {
   return hadBirthday ? age : age - 1;
 }
 
+/**
+ * Teen defaults (TikTok model): under-16s start private; under-18s get a minor_until date, rounded
+ * up to the first of the next month so the birth date itself is never stored.
+ */
+export function teenDefaults(birthDate: string, today: Date): { minorUntil: string | null; startPrivate: boolean } {
+  const age = ageOn(birthDate, today);
+  if (age >= 18) return { minorUntil: null, startPrivate: false };
+  const [y, m] = birthDate.split("-").map(Number);
+  // First day of the month after the 18th birthday (m is 1-based, so Date.UTC's month m is "next").
+  const minorUntil = new Date(Date.UTC(y + 18, m, 1)).toISOString().slice(0, 10);
+  return { minorUntil, startPrivate: age < 16 };
+}
+
 export const onboardingInput = z.object({
   username: z.string().trim().regex(/^[A-Za-z0-9_]{3,30}$/, "Use 3–30 letters, numbers or underscores.")
     .refine((name) => !/^user_[a-f0-9]{25}$/i.test(name), "Choose a username of your own."),
