@@ -94,7 +94,7 @@ generic text can publish.
 - [x] Following feed: upcoming public events from people you follow (SceneLock-filtered)
 - [x] Creator page `/c/[username]`: bio, branding (`creator_pages` table), upcoming events, shareable
       URL
-- [ ] Watch With Me (basic): "find a room for the episode I'm about to watch": public first-watch
+- [x] Watch With Me (basic): "find a room for the episode I'm about to watch": public first-watch
       events for the viewer's next episode, soonest first. No 1:1 matching or stranger contact.
 
 ## B5. Notifications

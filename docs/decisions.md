@@ -25,6 +25,7 @@ a decision, strike it through and add the new one; don't delete history.
 | 2026-11-01 (founder) | In first-watch rooms, an explicitly accepted room position acts as the viewer's progress for that room's chat only; saved progress never changes. Events are visible from the previous episode. | Explicit room consent enables first-watch parties. Supersedes the saved-progress restriction in the original B2 note below. |
 | 2026-12-02 (integration review) | Apply A's comment screener to pending event text. Previously published events return to pending and can be screened by saving them again. | Events open to viewers one episode early and older rows had no screening guarantee. |
 | 2026-12-17 (Workstream B) | Store one follow per directed pair. Private requests start pending, only the recipient can accept, and decline or cancellation deletes the row. Blocking deletes both directions. | Only accepted follows grant access or populate feeds. Unblocking never restores past access. |
+| 2026-12-17 (Workstream B) | On host deletion, cancel upcoming parties and end any still-open rooms whose start time has passed. Preserve ended and cancelled events. | Only terminal events can have a null host, so room actions always require an identifiable host. |
 
 ## Design notes
 
