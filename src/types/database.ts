@@ -161,6 +161,20 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "chat_messages_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "following_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_messages_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "social_events"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "chat_messages_show_id_fkey"
             columns: ["show_id"]
             isOneToOne: false
@@ -259,6 +273,67 @@ export type Database = {
             columns: ["spoiler_edition_id"]
             isOneToOne: false
             referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creator_pages: {
+        Row: {
+          accent_color: string
+          bio: string
+          show_id: string
+          spoiler_edition_id: string | null
+          spoiler_episode: number
+          spoiler_seconds: number | null
+          status: Database["public"]["Enums"]["content_status"]
+          tagline: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          accent_color: string
+          bio: string
+          show_id: string
+          spoiler_edition_id?: string | null
+          spoiler_episode?: number
+          spoiler_seconds?: number | null
+          status?: Database["public"]["Enums"]["content_status"]
+          tagline: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          accent_color?: string
+          bio?: string
+          show_id?: string
+          spoiler_edition_id?: string | null
+          spoiler_episode?: number
+          spoiler_seconds?: number | null
+          status?: Database["public"]["Enums"]["content_status"]
+          tagline?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_pages_show_id_fkey"
+            columns: ["show_id"]
+            isOneToOne: false
+            referencedRelation: "shows"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_pages_spoiler_edition_id_fkey"
+            columns: ["spoiler_edition_id"]
+            isOneToOne: false
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_pages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -494,6 +569,42 @@ export type Database = {
           {
             foreignKeyName: "favourite_shows_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      follows: {
+        Row: {
+          created_at: string
+          followee_id: string
+          follower_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          followee_id: string
+          follower_id: string
+          status: string
+        }
+        Update: {
+          created_at?: string
+          followee_id?: string
+          follower_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follows_followee_id_fkey"
+            columns: ["followee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follows_follower_id_fkey"
+            columns: ["follower_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -772,6 +883,20 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "polls_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "following_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "polls_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "social_events"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "polls_show_id_fkey"
             columns: ["show_id"]
             isOneToOne: false
@@ -789,6 +914,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          age_confirmed_at: string | null
           avatar_url: string | null
           bio: string | null
           created_at: string
@@ -802,6 +928,7 @@ export type Database = {
           username: string
         }
         Insert: {
+          age_confirmed_at?: string | null
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
@@ -815,6 +942,7 @@ export type Database = {
           username: string
         }
         Update: {
+          age_confirmed_at?: string | null
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
@@ -965,6 +1093,20 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "room_participants_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "following_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "room_participants_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "social_events"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "room_participants_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
@@ -995,6 +1137,20 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rsvps_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "following_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rsvps_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "social_events"
             referencedColumns: ["id"]
           },
           {
@@ -1122,7 +1278,52 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      following_events: {
+        Row: {
+          host_id: string | null
+          id: string | null
+          starts_at: string | null
+          title: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_events: {
+        Row: {
+          host_id: string | null
+          id: string | null
+          starts_at: string | null
+          title: string | null
+        }
+        Insert: {
+          host_id?: string | null
+          id?: string | null
+          starts_at?: string | null
+          title?: string | null
+        }
+        Update: {
+          host_id?: string | null
+          id?: string | null
+          starts_at?: string | null
+          title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       accept_room_position: {
@@ -1239,6 +1440,10 @@ export type Database = {
         Args: { a: string; b: string }
         Returns: boolean
       }
+      is_following: {
+        Args: { target: string; viewer: string }
+        Returns: boolean
+      }
       is_moderator: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -1299,6 +1504,22 @@ export type Database = {
       poll_text_status: {
         Args: { p_text: string }
         Returns: Database["public"]["Enums"]["content_status"]
+      }
+      prepare_account_deletion: {
+        Args: { p_user: string }
+        Returns: undefined
+      }
+      profile_activity_visible: {
+        Args: { p_user: string }
+        Returns: boolean
+      }
+      profile_favourite_shows: {
+        Args: { p_user: string }
+        Returns: {
+          show_id: string
+          slug: string
+          title: string
+        }[]
       }
       register_moderation_target: {
         Args: { p_author?: unknown; p_table: unknown; p_type: string }

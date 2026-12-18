@@ -64,6 +64,7 @@ select lives_ok($$update public.profiles set avatar_url='a1000000-0000-4000-8000
 insert into public.editions(id,show_id,name,is_default) values('a1000000-0000-4000-8000-000000000011','a1000000-0000-4000-8000-000000000010','Main',true);
 insert into public.seasons(id,show_id,season_number) values('a1000000-0000-4000-8000-000000000012','a1000000-0000-4000-8000-000000000010',1);
 insert into public.episodes(id,show_id,season_id,episode_order,display_code) values('a1000000-0000-4000-8000-000000000013','a1000000-0000-4000-8000-000000000010','a1000000-0000-4000-8000-000000000012',1,'S1E1');
+select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000001',true);
 insert into public.comments(id,show_id,episode_id,spoiler_episode,author_id,body,status)
 values('a1000000-0000-4000-8000-000000000020','a1000000-0000-4000-8000-000000000010','a1000000-0000-4000-8000-000000000013',1,'a1000000-0000-4000-8000-000000000001','my words','published');
 select public.prepare_account_deletion('a1000000-0000-4000-8000-000000000001');

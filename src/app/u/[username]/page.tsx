@@ -62,16 +62,18 @@ export default async function ProfilePage({ params }: Props) {
   const { data: activityVisible } = user
     ? await db.rpc("profile_activity_visible", { p_user: profile.id })
     : { data: false };
-  const [favourites, comments] = activityVisible
-    ? await Promise.all([
+  let favourites: { data: { show_id: string; slug: string; title: string }[] | null } = { data: [] };
+  let comments: { data: unknown[] | null } = { data: [] };
+  if (activityVisible) {
+    [favourites, comments] = await Promise.all([
       db.rpc("profile_favourite_shows", { p_user: profile.id }),
       // The RLS-scoped client applies SceneLock, status, hides and blocks to every row.
       db.from("comments")
         .select("id, body, created_at, episode:episodes(display_code, show:shows(title))")
         .eq("author_id", profile.id).eq("status", "published").is("deleted_at", null)
         .order("created_at", { ascending: false }).limit(10),
-    ])
-    : [{ data: [] }, { data: [] }];
+    ]);
+  }
   const name = profile.display_name || profile.username;
 
   return <main className="mx-auto max-w-2xl space-y-8 p-6">
