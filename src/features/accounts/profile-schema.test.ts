@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avatarExtension, profileInput, screenProfileText } from "./profile-schema";
+import { avatarExtension, profileInput, screenProfileText, usernameWords } from "./profile-schema";
 
 const episodes = [
   { order: 1, code: "S1E1", seasonId: "s1" },
@@ -37,3 +37,13 @@ describe("avatarExtension", () => {
     expect(avatarExtension(new TextEncoder().encode("<svg onload=alert(1)>"))).toBeNull();
   });
 });
+
+describe("usernameWords", () => {
+  it("splits camelCase and underscores so whole-word screening applies", () => {
+    expect(usernameWords("RubyWins")).toBe("Ruby Wins");
+    expect(usernameWords("ruby_wins")).toBe("ruby wins");
+    expect(screenProfileText(usernameWords("JessWon"), [episodes])).toBe(false);
+    expect(screenProfileText(usernameWords("villa_fan_99"), [episodes])).toBe(true);
+  });
+});
+

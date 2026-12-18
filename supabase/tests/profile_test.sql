@@ -19,6 +19,10 @@ select throws_ok($$update public.profiles set display_name='x' where id='a100000
   '42501', null, 'users cannot write display_name directly');
 select throws_ok($$update public.profiles set avatar_url='a1000000-0000-4000-8000-000000000001/a.png' where id='a1000000-0000-4000-8000-000000000001'$$,
   '42501', null, 'users cannot write avatar_url directly');
+select throws_ok($$update public.profiles set onboarded_at=now(), age_confirmed_at=now() where id='a1000000-0000-4000-8000-000000000001'$$,
+  '42501', null, 'users cannot mark themselves onboarded or age-checked (the onboarding action does)');
+select throws_ok($$update public.profiles set username='S1E9_spoiler' where id='a1000000-0000-4000-8000-000000000001'$$,
+  '42501', null, 'users cannot change their username directly (it skips screening)');
 select lives_ok($$update public.profiles set is_private=true where id='a1000000-0000-4000-8000-000000000001'$$,
   'users can toggle their own privacy');
 select ok(public.profile_activity_visible('a1000000-0000-4000-8000-000000000001'), 'owner sees own activity');

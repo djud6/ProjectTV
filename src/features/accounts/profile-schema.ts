@@ -30,3 +30,12 @@ export function screenProfileText(text: string, showsEpisodes: ScreenEpisode[][]
   if (!text) return true;
   return showsEpisodes.every((episodes) => screenComment(text, 0, episodes).action === "publish");
 }
+
+/**
+ * Usernames have no spaces, so split them into words ("RubyWins", "ruby_wins") before
+ * screening; otherwise whole-word checks never fire. All-lowercase run-ons ("rubywins") still get
+ * through; reports cover those.
+ */
+export function usernameWords(username: string): string {
+  return username.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2");
+}

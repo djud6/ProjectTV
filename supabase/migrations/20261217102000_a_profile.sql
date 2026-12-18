@@ -13,19 +13,22 @@ alter table public.profiles add constraint profiles_avatar_path check (
 );
 
 revoke update on public.profiles from authenticated, anon;
-grant update (username, is_private, onboarded_at, updated_at, age_confirmed_at) on public.profiles to authenticated;
+-- username, onboarded_at and age_confirmed_at are written by the onboarding action after its server-side
+-- checks (username spoiler screening, minimum age), so a client can't skip them.
+grant update (is_private, updated_at) on public.profiles to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('avatars', 'avatars', true, 2097152, array['image/png', 'image/jpeg', 'image/webp'])
 on conflict (id) do nothing;
 
 -- Each user writes only inside their own folder. Reads are public (the bucket is public).
+-- Flat "<uid>/<file>.<ext>" only (no nested folders), so account deletion can list and remove everything.
 create policy "avatar owner insert" on storage.objects for insert to authenticated
-  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text
+  with check (bucket_id = 'avatars' and name ~ ('^' || auth.uid()::text || '/[A-Za-z0-9_-]{1,64}\.(png|jpg|webp)$')
               and not public.is_suspended(auth.uid()));
 create policy "avatar owner update" on storage.objects for update to authenticated
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text)
-  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text
+  with check (bucket_id = 'avatars' and name ~ ('^' || auth.uid()::text || '/[A-Za-z0-9_-]{1,64}\.(png|jpg|webp)$')
               and not public.is_suspended(auth.uid()));
 -- Storage's remove() needs SELECT as well as DELETE; public downloads don't go through this policy.
 create policy "avatar owner select" on storage.objects for select to authenticated

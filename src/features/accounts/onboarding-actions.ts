@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { loadScreenEpisodes } from "../discussions/screen-context";
 import { setProgress } from "../progress/actions";
 import { onboardingInput, type OnboardingInput, type OnboardingState } from "./onboarding-schema";
+import { screenProfileText, usernameWords } from "./profile-schema";
 
 export async function completeOnboarding(input: OnboardingInput): Promise<OnboardingState> {
   const parsed = onboardingInput.safeParse(input);
@@ -20,6 +22,12 @@ export async function completeOnboarding(input: OnboardingInput): Promise<Onboar
     .ilike("username", parsed.data.username.replaceAll("_", "\\_")).neq("id", user.id).maybeSingle();
   if (lookupError) return { error: "Could not check your username. Try again." };
   if (taken) return { error: "That username is taken. Choose another." };
+  // Usernames show up in page titles and link previews, so they get the same screening as bios.
+  const catalog = await loadScreenEpisodes();
+  if (!catalog) return { error: "Could not check your username. Try again." };
+  if (!screenProfileText(usernameWords(parsed.data.username), [...catalog.values()])) {
+    return { error: "Choose a username without episode references or names from the show." };
+  }
 
   // Each save uses the same explicit-confirmation action as the rest of the app.
   // Keep onboarding incomplete on failure so the user can safely retry.
@@ -35,7 +43,8 @@ export async function completeOnboarding(input: OnboardingInput): Promise<Onboar
     );
     if (error) return { error: "Could not save favourites. Please retry." };
   }
-  const { error } = await db.from("profiles").update({
+  // These columns aren't client-writable: only this action sets them, after the checks above.
+  const { error } = await createServiceClient().from("profiles").update({
     username: parsed.data.username,
     age_confirmed_at: new Date().toISOString(),
     onboarded_at: new Date().toISOString(),
