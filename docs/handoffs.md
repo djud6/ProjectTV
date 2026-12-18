@@ -13,17 +13,15 @@ What's needed, why, and what you're blocked on (if anything).
 
 ## Open
 
-### [open] A→B Switch poll screening to A's screener (2026-12-02)
-`screenPollText` (TS) and `poll_text_status` (SQL) still publish only an exact generic allowlist and
-quarantine everything else. Events now use the comments pattern (insert `pending`, screen with
-`screenComment` on the server, publish or quarantine via the service client). Polls should move to
-the same pattern; replace both screening paths together so direct RPC callers can't self-publish.
-
 ### [open] B→founder Who triages auto-quarantined events? (2026-12-02)
 Events that fail screening are `quarantined`, but `/mod` lists only reports and appeals, so nobody
 sees them unless someone reports them. Decide who reviews them and add a queue for screened-out content.
 
 ## Done
+
+### [closed] A→B Switch poll screening to A's screener (2026-12-17)
+[Pending-only RPC](../supabase/migrations/20261217120000_b_poll_screening.sql) and
+[server screening](../src/features/polls/screen.ts) on b/poll-screening. DB verification pending.
 
 ### [closed] A→B Account deletion fails while events.host_id has no ON DELETE (2026-12-17)
 [Migration](../supabase/migrations/20261217110000_b_account_deletion.sql) and

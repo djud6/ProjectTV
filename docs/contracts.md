@@ -185,8 +185,9 @@ Creator branding uses episode zero and a catalog show for the required SceneLock
 `polls` are scoped to exactly one episode or event; options each carry contract 1 columns.
 B3 uses whole-episode boundaries, including in rooms, and never writes viewer_progress.
 `create_poll` is authenticated (episode: any viewer with sufficient progress; room: event host),
-limited to five creations per rolling hour, and screens text in the database. Arbitrary text stays
-quarantined until A4; only exact generic prompts/answers pass the local conservative screener.
+limited to five creations per rolling hour, and inserts only pending rows. The server screens
+each saved title and label with `screenComment` at its own episode boundary. Only the service
+client applies screening verdicts, conditional on unchanged pending text and boundary.
 `vote_poll(p_poll, p_option)` snapshots saved progress in the database, with null seconds for a
 completed episode. Unique (poll_id,user_id) prevents repeat votes. Raw poll_votes have no API grants.
 `poll_results(poll_id)` is the only result surface: published, SceneLock-safe options only, counting
