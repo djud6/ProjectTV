@@ -12,11 +12,12 @@ import {
   type CreateCommentInput,
 } from "./schema";
 import { screenComment } from "./screen";
+import { loadScreenEpisodes } from "./screen-context";
 
 /**
  * Runs the screener on a comment and sets its status. Uses the service client because status is
- * not client-writable; it only ever reads/writes this one row and its show's episode list, and
- * nothing it loads is returned to the user.
+ * not client-writable; it only ever reads/writes this one row and its show's episodes and spoiler
+ * terms, and nothing it loads is returned to the user.
  */
 async function screenAndSetStatus(commentId: string): Promise<"published" | "quarantined" | null> {
   const admin = createServiceClient();
@@ -27,17 +28,10 @@ async function screenAndSetStatus(commentId: string): Promise<"published" | "qua
     .maybeSingle();
   if (!c || c.status !== "pending" || c.body === null) return null;
 
-  const { data: eps } = await admin
-    .from("episodes")
-    .select("episode_order, display_code, season_id")
-    .eq("show_id", c.show_id);
-  if (!eps) return null;
+  const episodes = (await loadScreenEpisodes(c.show_id))?.get(c.show_id);
+  if (!episodes) return null;
 
-  const verdict = screenComment(
-    c.body,
-    c.spoiler_episode,
-    eps.map((e) => ({ order: e.episode_order, code: e.display_code, seasonId: e.season_id })),
-  );
+  const verdict = screenComment(c.body, c.spoiler_episode, episodes);
   const status = verdict.action === "publish" ? "published" : "quarantined";
   // Only flip the exact version that was screened: an edit in between changes the body (and
   // re-pends it), so it won't match and stays pending for its own screening pass.

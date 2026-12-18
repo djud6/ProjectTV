@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { loadScreenEpisodes } from "@/features/discussions/screen-context";
 import { branding, screenBranding } from "./schema";
 
 export async function saveBranding(form: FormData) {
@@ -17,10 +18,9 @@ export async function saveBranding(form: FormData) {
     .select("tagline,bio,updated_at").single();
   if (error) throw new Error("Unable to save creator page.");
 
-  const { data: episodes, count } = await db.from("episodes").select("display_code", { count: "exact" });
-  const status = episodes && episodes.length === count
-    ? screenBranding(data.tagline + "\n" + data.bio, episodes.map(e => e.display_code))
-    : "quarantined";
+  // Whole catalog plus spoiler terms; null on any load error, which quarantines.
+  const catalog = await loadScreenEpisodes();
+  const status = catalog ? screenBranding(data.tagline + "\n" + data.bio, [...catalog.values()]) : "quarantined";
   // Moderation only. Never publish a newer edit using an earlier verdict.
   const { error: reviewError } = await createServiceClient().from("creator_pages").update({ status })
     .match({ user_id: user.id, status: "pending", updated_at: data.updated_at,

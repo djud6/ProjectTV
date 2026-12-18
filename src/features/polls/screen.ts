@@ -1,4 +1,5 @@
 import { screenComment } from "@/features/discussions/screen";
+import { loadScreenEpisodes } from "@/features/discussions/screen-context";
 import { createServiceClient } from "@/lib/supabase/server";
 
 type Boundary = { id: string; show_id: string; spoiler_episode: number };
@@ -12,17 +13,15 @@ export async function screenPoll(id: string): Promise<boolean> {
  if (error || !poll) return false;
 
  const [catalog, choices] = await Promise.all([
-  admin.from("episodes").select("episode_order,display_code,season_id", { count: "exact" })
-   .eq("show_id", poll.show_id),
+  loadScreenEpisodes(poll.show_id),
   admin.from("poll_options").select("id,label,show_id,spoiler_episode")
    .eq("poll_id", id).eq("status", "pending"),
  ]);
- // A truncated catalog could make an early episode look like the finale.
- if (catalog.error || !catalog.data?.length || catalog.count !== catalog.data.length ||
-     choices.error || !choices.data?.length) return false;
- const episodes = catalog.data.map(ep => ({
-  order: ep.episode_order, code: ep.display_code, seasonId: ep.season_id,
- }));
+ // The loader pages the whole catalog (a truncated one could make an early episode look like the
+ // finale), includes spoiler terms, and returns null on any error.
+ const loaded = catalog?.get(poll.show_id);
+ if (!loaded?.length || choices.error || !choices.data?.length) return false;
+ const episodes = loaded;
 
  async function apply(row: (Boundary & { title: string }) | Option) {
   const title = "title" in row;

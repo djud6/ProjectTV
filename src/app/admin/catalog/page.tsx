@@ -15,6 +15,7 @@ export default async function CatalogAdmin() {
   ]);
   return <main className="mx-auto max-w-3xl space-y-6 p-6">
     <h1 className="text-2xl font-semibold">Catalog administration</h1>
+    <p><a className="underline" href="/admin/spoiler-terms">Manage spoiler terms</a></p>
     <CatalogForms admin={actor.role === "admin"} />
     <h2 className="text-xl">Existing records</h2>
     {[shows, editions, seasons, episodes].some(result => result.error) && <p role="alert">Could not load the catalog. Verify the catalog migration has been applied.</p>}

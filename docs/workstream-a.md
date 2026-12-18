@@ -67,13 +67,12 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 
 ## A4. Spoiler screening
 
-- [ ] Server-side screener runs on create/edit (**episode references done** in
-      `src/features/discussions/screen.ts`; spoiler term list still to do): detects references to later episodes (episode
-      codes like "E10"/"episode 10"/"finale", plus an admin-managed per-episode **spoiler term list**,
-      e.g. names of contestants who join or leave later). Hits are raised to the right boundary or
-      `quarantined`.
+- [x] Server-side screener runs on create/edit: detects references to later episodes (codes like
+      "E10"/"episode 10", endgame and outcome wording) plus an admin-managed per-episode **spoiler term
+      list** (`/admin/spoiler-terms`, moderators only). Hits are `quarantined` for moderators, who can
+      reclassify. Every screener caller loads episodes and terms through `loadScreenEpisodes()`.
 - [x] Unscreened or uncertain content is never `published`
-- [ ] Keep it rule-based for the beta; an LLM classifier is a later, optional add-on
+- [x] Keep it rule-based for the beta; an LLM classifier is a later, optional add-on
 - **Accept:** PRD test 3: a comment tagged E2 that mentions E10 is held, and a moderator can
   reclassify it.
 

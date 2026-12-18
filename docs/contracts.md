@@ -56,6 +56,15 @@ screening stays `pending` or `quarantined`.
 - `scenelock_can_view(viewer, …)` is executable only by the service role and SECURITY DEFINER
   functions (2026-12-17). In RLS and client RPCs use `scenelock_visible(…)`, which checks the caller.
 
+## 2a. Spoiler screening (A owns) — implemented
+
+- `screenComment(text, boundaryEpisode, episodes, contextSeasonId?)` in
+  `src/features/discussions/screen.ts` is the one screener. Load `episodes` with
+  `loadScreenEpisodes(showId?)` (`screen-context.ts`, service role): it pages the whole catalog and
+  attaches the moderator-only `spoiler_terms`. It returns null on any load error; treat that as
+  "leave pending / quarantine", never publish.
+- `spoiler_terms` is readable and writable only by moderators/admins; never send a term to a client.
+
 ## 3. Progress (A owns) — ready (not yet run against a live DB)
 
 - A provides `setProgress({ showId, editionId, episode, positionSeconds, episodeCompleted })`

@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createEvent, editEvent, rescheduleEvent } from "./actions";
 
-const { createClient, createServiceClient } = vi.hoisted(() => ({
- createClient: vi.fn(), createServiceClient: vi.fn(),
+const { createClient, createServiceClient, loadScreenEpisodes } = vi.hoisted(() => ({
+ createClient: vi.fn(), createServiceClient: vi.fn(), loadScreenEpisodes: vi.fn(),
 }));
 vi.mock("@/lib/supabase/server", () => ({ createClient, createServiceClient }));
+vi.mock("@/features/discussions/screen-context", () => ({ loadScreenEpisodes }));
 vi.mock("@/lib/analytics/track", () => ({ track: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
@@ -27,8 +28,13 @@ function setup(event = saved, catalog = { data: episodes, error: null as Error |
  const row = { eq: vi.fn().mockReturnThis(), maybeSingle: vi.fn().mockResolvedValue({ data: event }) };
  const status = { eq: vi.fn().mockReturnThis() };
  const admin = { select: vi.fn().mockReturnValue(row), update: vi.fn().mockReturnValue(status) };
+ // The loader returns null when the catalog can't be loaded completely.
+ loadScreenEpisodes.mockResolvedValue(catalog.error ? null : new Map([["show",
+  catalog.data.map(e => ({ order: e.episode_order, code: e.display_code, seasonId: e.season_id }))]]));
+ const scheduled = (episodeId: string) => ({ maybeSingle: async () => ({
+  data: (catalog.data as { id?: string; season_id: string }[]).find(e => e.id === episodeId) ?? null, error: null }) });
  createServiceClient.mockReturnValue({
-  from: (table: string) => table === "events" ? admin : { select: () => ({ eq: vi.fn().mockResolvedValue(catalog) }) },
+  from: (table: string) => table === "events" ? admin : { select: () => ({ eq: (_: string, v: string) => scheduled(v) }) },
  });
  return { client, write, row, admin, status };
 }

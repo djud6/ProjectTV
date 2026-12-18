@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
-import type { ScreenEpisode } from "../discussions/screen";
+import { loadScreenEpisodes } from "../discussions/screen-context";
 import { avatarExtension, avatarMaxBytes, profileInput, screenProfileText, type ProfileState } from "./profile-schema";
 
 export async function updateProfile(_: ProfileState, form: FormData): Promise<ProfileState> {
@@ -24,19 +24,9 @@ export async function updateProfile(_: ProfileState, form: FormData): Promise<Pr
     return { error: "Your account is suspended, so you can't edit your profile right now." };
   }
 
-  // The whole catalog, paged past PostgREST's row cap, so no episode code escapes screening.
-  const episodeRows: { show_id: string; episode_order: number; display_code: string; season_id: string | null }[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await db.from("episodes").select("id, show_id, episode_order, display_code, season_id")
-      .order("id").range(from, from + 999);
-    if (error) return { error: "Could not check your profile text. Try again." };
-    episodeRows.push(...data);
-    if (data.length < 1000) break;
-  }
-  const byShow = new Map<string, ScreenEpisode[]>();
-  for (const e of episodeRows) {
-    byShow.set(e.show_id, [...(byShow.get(e.show_id) ?? []), { order: e.episode_order, code: e.display_code, seasonId: e.season_id }]);
-  }
+  // Every show's episodes and spoiler terms, paged past PostgREST's row cap so nothing escapes.
+  const byShow = await loadScreenEpisodes();
+  if (!byShow) return { error: "Could not check your profile text. Try again." };
   const { displayName, bio, isPrivate, removeAvatar } = parsed.data;
   if (!screenProfileText(displayName, [...byShow.values()]) || !screenProfileText(bio, [...byShow.values()])) {
     return { error: "Your profile is shown to people who haven't watched anything yet, so leave out episode references and results." };

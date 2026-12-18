@@ -1,7 +1,6 @@
 // Loads what the screener needs: episodes (paged past PostgREST's row cap) plus the moderator-only
 // spoiler terms attached to the episode they become safe at. Uses the service client because terms
-// are spoilers themselves; nothing loaded here is ever returned to a user.
-import "server-only";
+// are spoilers themselves; nothing loaded here is ever returned to a user. Server-only via server.ts.
 import { createServiceClient } from "@/lib/supabase/server";
 import type { ScreenEpisode } from "./screen";
 

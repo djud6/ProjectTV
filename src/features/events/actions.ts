@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { screenComment } from "@/features/discussions/screen";
+import { loadScreenEpisodes } from "@/features/discussions/screen-context";
 import { track } from "@/lib/analytics/track";
 import { eventId, eventInput, rescheduleInput, rsvpInput } from "./schema";
 
@@ -21,16 +22,19 @@ async function screenEvent(id: string) {
   .eq("id", id).eq("status", "pending").maybeSingle();
  if (eventError || !event) return;
 
- const { data: episodes, error: episodeError } = await admin.from("episodes")
-  .select("id,episode_order,display_code,season_id").eq("show_id", event.show_id);
+ const [{ data: scheduled, error: episodeError }, catalog] = await Promise.all([
+  admin.from("episodes").select("season_id").eq("id", event.episode_id).maybeSingle(),
+  loadScreenEpisodes(event.show_id),
+ ]);
+ const episodes = catalog?.get(event.show_id);
  if (episodeError || !episodes?.length) return;
 
  const verdict = screenComment(
   event.title + "\n" + event.description,
   event.spoiler_episode,
-  episodes.map(ep => ({ order: ep.episode_order, code: ep.display_code, seasonId: ep.season_id })),
+  episodes,
   // Read "episode 1" in the scheduled episode's season, not the earlier boundary's.
-  episodes.find(ep => ep.id === event.episode_id)?.season_id ?? null,
+  scheduled?.season_id ?? null,
  );
  // A concurrent edit or moderation change can invalidate the screened text or boundary.
  await admin.from("events").update({ status: verdict.action === "publish" ? "published" : "quarantined" })

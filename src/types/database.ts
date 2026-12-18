@@ -1387,6 +1387,48 @@ export type Database = {
         }
         Relationships: []
       }
+      spoiler_terms: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          safe_from_order: number
+          show_id: string
+          term: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          safe_from_order: number
+          show_id: string
+          term: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          safe_from_order?: number
+          show_id?: string
+          term?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spoiler_terms_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spoiler_terms_show_id_fkey"
+            columns: ["show_id"]
+            isOneToOne: false
+            referencedRelation: "shows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       viewer_progress: {
         Row: {
           edition_id: string | null
