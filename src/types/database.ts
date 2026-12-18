@@ -460,6 +460,35 @@ export type Database = {
           },
         ]
       }
+      event_reminders: {
+        Row: {
+          event_id: string
+          minutes_before: number
+          sent_at: string | null
+          user_id: string
+        }
+        Insert: {
+          event_id: string
+          minutes_before?: number
+          sent_at?: string | null
+          user_id?: string
+        }
+        Update: {
+          event_id?: string
+          minutes_before?: number
+          sent_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_reminders_event_id_user_id_fkey"
+            columns: ["event_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "rsvps"
+            referencedColumns: ["event_id", "user_id"]
+          },
+        ]
+      }
       events: {
         Row: {
           author_id: string | null
@@ -718,6 +747,80 @@ export type Database = {
           target_type?: string
         }
         Relationships: []
+      }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          read_at: string | null
+          show_id: string
+          spoiler_edition_id: string | null
+          spoiler_episode: number
+          spoiler_seconds: number | null
+          status: Database["public"]["Enums"]["content_status"]
+          target_id: string
+          user_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          read_at?: string | null
+          show_id: string
+          spoiler_edition_id?: string | null
+          spoiler_episode: number
+          spoiler_seconds?: number | null
+          status?: Database["public"]["Enums"]["content_status"]
+          target_id: string
+          user_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          read_at?: string | null
+          show_id?: string
+          spoiler_edition_id?: string | null
+          spoiler_episode?: number
+          spoiler_seconds?: number | null
+          status?: Database["public"]["Enums"]["content_status"]
+          target_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_show_id_fkey"
+            columns: ["show_id"]
+            isOneToOne: false
+            referencedRelation: "shows"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_spoiler_edition_id_fkey"
+            columns: ["spoiler_edition_id"]
+            isOneToOne: false
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       poll_options: {
         Row: {
@@ -1461,6 +1564,10 @@ export type Database = {
       current_app_role: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["app_role"]
+      }
+      enqueue_event_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       event_by_invite: {
         Args: { p_token: string }
