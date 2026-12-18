@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { track } from "@/lib/analytics/track";
+import { notifyComment } from "@/features/discussions/notify-comment";
 import { reportInput, type ReportInput, type ReportResult } from "./report";
 import { appealInput, blockInput, moderationInput } from "./schema";
 
@@ -51,6 +52,9 @@ export async function moderateContent(input: unknown) {
   if (allowed !== true) return { ok: false };
   const v = p.data;
   const { error } = await db.rpc("moderate_content", { p_type: v.targetType, p_id: v.targetId, p_action: v.action, p_note: v.note, p_episode: v.episode ?? null, p_seconds: v.seconds ?? null, p_edition: v.edition ?? null, p_until: v.until ?? null });
+  if (!error && v.targetType === "comment" && (v.action === "restore" || v.action === "reclassify")) {
+    await notifyComment(v.targetId);
+  }
   if (!error) revalidatePath("/", "layout");
   return { ok: !error };
 }

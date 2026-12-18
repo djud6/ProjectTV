@@ -13,6 +13,7 @@ import {
 } from "./schema";
 import { screenComment } from "./screen";
 import { loadScreenEpisodes } from "./screen-context";
+import { notifyComment } from "./notify-comment";
 
 /**
  * Runs the screener on a comment and sets its status. Uses the service client because status is
@@ -90,6 +91,7 @@ export async function createComment(input: CreateCommentInput): Promise<CommentR
   if (error || !data) return { ok: false, error: error?.code === "22023" ? "not_found" : "failed" };
 
   const status = (await screenAndSetStatus(data.id)) ?? "pending";
+  if (status === "published") await notifyComment(data.id);
   await track("comment_created", { status });
   revalidatePath("/shows", "layout");
   return { ok: true, id: data.id, status };

@@ -54,6 +54,7 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
 
 ## A3. Discussions
 
+- [x] Send reply and mention notifications for published comments through `notify()`.
 - [x] `comments` table per contract §1, plus `episode_id`, optional `scene_seconds`, `parent_id`,
       `body`, `edited_at`; RLS policies; rate limit on insert
 - [x] Episode discussion page: thread list for the episode, optional timestamp anchor ("at 23:10"),
