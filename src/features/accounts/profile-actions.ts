@@ -18,7 +18,7 @@ export async function updateProfile(_: ProfileState, form: FormData): Promise<Pr
   const { data: { user } } = await db.auth.getUser();
   if (!user) return { error: "Sign in to edit your profile." };
   const { data: profile, error: profileError } = await db.from("profiles")
-    .select("username, avatar_url, suspended_until").eq("id", user.id).single();
+    .select("avatar_url, suspended_until").eq("id", user.id).single();
   if (profileError) return { error: "Could not load your profile. Try again." };
   if (profile.suspended_until && new Date(profile.suspended_until) > new Date()) {
     return { error: "Your account is suspended, so you can't edit your profile right now." };
@@ -59,7 +59,7 @@ export async function updateProfile(_: ProfileState, form: FormData): Promise<Pr
   if (profile.avatar_url && profile.avatar_url !== avatarPath) {
     await db.storage.from("avatars").remove([profile.avatar_url]);
   }
-  revalidatePath(`/u/${profile.username}`);
+  revalidatePath("/u/[username]", "page");
   revalidatePath("/settings");
   return { saved: true };
 }

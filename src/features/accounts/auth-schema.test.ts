@@ -5,6 +5,8 @@ describe("safeNext", () => {
   it.each([
     ["/shows/villa-confidential", "/shows/villa-confidential"],
     ["/events?show=1#top", "/events?show=1#top"],
+    ["/search?q=LOCKED#LOCKED", "/search"],
+    ["/events?show=LOCKED", "/events"],
     ["/onboarding", "/onboarding"],
   ])("keeps same-site path %s", (input, expected) => {
     expect(safeNext(input)).toBe(expected);
@@ -21,6 +23,8 @@ describe("safeNext", () => {
     "javascript:alert(1)",
     "shows",
     "/a/..//evil.example",
+    "/u/LOCKED_handle",
+    "/c/LOCKED_handle",
     "/a/../..//evil.example/path",
     "/./%2e%2e//evil.example",
   ])("falls back for %s", (input) => {

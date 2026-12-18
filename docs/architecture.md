@@ -141,3 +141,21 @@ Test users, all with password `password123`:
 | `fresh@scenetalk.test` | `fresh_viewer` | `a0000000-…-000000000002` | not started (no row) |
 | `finished@scenetalk.test` | `finished_viewer` | `a0000000-…-000000000003` | finished order 10, Broadcast |
 | `mod@scenetalk.test` | `moderator` | `a0000000-…-000000000004` | role `moderator`, not started |
+
+## Metadata audit, 2026-12-17
+
+Checked both layouts and all pages and handlers, including links, redirects, revalidation,
+error responses and JSON.
+
+- `/`, `/contact`, `/guidelines`, `/privacy`, `/terms`, `/sign-in`, `/sign-up`, `/auth/callback`,
+  `/onboarding`, `/profile`, `/settings`, `/u/[username]`, `/c/[username]`, `/api/account/export`.
+- `/shows/[slug]`, `/shows/[slug]/e/[order]`, `/comments/[id]`, `/search`, `/api/search`,
+  `/notifications`, `/mod`, `/admin/catalog`, `/admin/spoiler-terms`.
+- `/events`, `/events/new`, `/events/following`, `/events/invite/[token]`, `/events/[id]`,
+  `/events/[id]/edit` and `/events/[id]/room`.
+
+Event previews no longer vary with access. Profile previews omit handles, generated profile
+links use IDs, and revalidation uses the route pattern. Existing username links still work.
+An incoming block or failed block check renders the missing-profile page. Viewers can still
+undo their own blocks. Auth return links discard free-text queries, fragments and profile handles.
+Search suggestions and account exports remain scoped to the requesting viewer through RLS.

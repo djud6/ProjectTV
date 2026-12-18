@@ -25,13 +25,23 @@ export function enabledProviders(raw = process.env.NEXT_PUBLIC_AUTH_PROVIDERS): 
  * (`/\evil`) and absolute URLs.
  */
 export function safeNext(next: string | null | undefined, fallback = "/onboarding"): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return fallback;
+  if (typeof next !== "string" || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return fallback;
   try {
     const url = new URL(next, "http://local.invalid");
     if (url.origin !== "http://local.invalid") return fallback;
     // Dot segments can normalise into a protocol-relative path (`/a/..//evil` -> `//evil`).
     if (url.pathname.startsWith("//")) return fallback;
-    return url.pathname + url.search + url.hash;
+    if (/^\/(u|c)\//i.test(url.pathname) && !z.string().uuid().safeParse(url.pathname.slice(3)).success) {
+      return fallback;
+    }
+    // Auth links and OAuth callbacks must not relay free text from search or fragments.
+    const show = url.searchParams.get("show");
+    const query = url.pathname === "/events" && show && (/^\d+$/.test(show) || z.string().uuid().safeParse(show).success)
+      ? "?show=" + show
+      : url.searchParams.get("sort") === "newest" ? "?sort=newest" : "";
+    const hash = url.hash === "#top" || /^#c-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(url.hash)
+      ? url.hash : "";
+    return url.pathname + query + hash;
   } catch {
     return fallback;
   }
