@@ -8,6 +8,7 @@ insert into auth.users(id,email) values
  ('a5000000-0000-4000-8000-000000000003','a5-3@example.test'),
  ('a5000000-0000-4000-8000-000000000004','a5-author@example.test'),
  ('a5000000-0000-4000-8000-000000000005','a5-mod@example.test');
+update public.profiles set onboarded_at=now() where onboarded_at is null;
 update public.profiles set role='moderator' where id='a5000000-0000-4000-8000-000000000005';
 insert into public.shows(id,slug,title,source) values('a5000000-0000-4000-8000-000000000010','a5-fixture','Fixture','test');
 create table public.a5_fixture (

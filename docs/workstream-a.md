@@ -114,6 +114,7 @@ A5 integration: content tables are registered with `public.register_moderation_t
       Draft pages and footer links are ready. Founder copy and contact details pending.
 - [x] `analytics_events` + `track()` (contract §9)
 - [ ] Backup/restore drill on the staging project; written incident checklist
+      (checklist written in docs/runbook.md; local drill passed 2026-12-18 with two procedure fixes recorded there; staging run pending)
       [Runbook and incident checklist](runbook.md) written. Staging drill pending.
 - [x] Security pass: authz on every Server Action, no service-role key in client bundles, input
       validation, CSP basics

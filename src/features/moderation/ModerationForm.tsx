@@ -17,7 +17,9 @@ export function ModerationForm({ targetType, targetId, screenedEpisode }: { scre
       setMessage(result.ok ? "Action saved." : "Action failed. Check required fields and permissions.");
     });
   }}>
-    <label htmlFor={`${id}-action`}>Action</label><select id={`${id}-action`} name="action">{(screened ? ["restore", "reclassify", "remove"] : ["hide", "remove", "restore", "reclassify", "warn", "suspend"]).map(action => <option key={action} value={action}>{screened && action === "restore" ? "Publish" : action}</option>)}</select>
+    <label htmlFor={`${id}-action`}>Action</label><select id={`${id}-action`} name="action">{(screened ? ["restore", "reclassify", "remove"] : ["hide", "remove", "restore", "reclassify", "warn", "suspend"])
+      // Creator branding is show-level only (DB constraint), so it can't be reclassified.
+      .filter(action => !(targetType === "creator_page" && action === "reclassify")).map(action => <option key={action} value={action}>{screened && action === "restore" ? "Publish" : action}</option>)}</select>
     <label className="block" htmlFor={`${id}-note`}>Resolution / warning note</label><textarea id={`${id}-note`} name="note" required maxLength={1000} className="border" />
     <label className="block" htmlFor={`${id}-episode`}>New boundary: episode order</label><input id={`${id}-episode`} name="episode" type="number" min={screened ? screenedEpisode + 1 : 0} className="border" />
     {!screened && <>

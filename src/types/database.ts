@@ -320,6 +320,7 @@ export type Database = {
         Row: {
           accent_color: string
           bio: string
+          id: string | null
           show_id: string
           spoiler_edition_id: string | null
           spoiler_episode: number
@@ -332,6 +333,7 @@ export type Database = {
         Insert: {
           accent_color: string
           bio: string
+          id?: string | null
           show_id: string
           spoiler_edition_id?: string | null
           spoiler_episode?: number
@@ -344,6 +346,7 @@ export type Database = {
         Update: {
           accent_color?: string
           bio?: string
+          id?: string | null
           show_id?: string
           spoiler_edition_id?: string | null
           spoiler_episode?: number
@@ -1802,6 +1805,10 @@ export type Database = {
           p_spoiler_seconds: number
         }
         Returns: boolean
+      }
+      screened_queue: {
+        Args: { p_after?: string; p_id?: string; p_type?: string }
+        Returns: Json
       }
       search_episode_titles: {
         Args: { p_limit?: number; p_query: string }

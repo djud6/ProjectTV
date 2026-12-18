@@ -7,6 +7,7 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'mid-c@example.test'),     -- in E2 at 10:00
   ('00000000-0000-0000-0000-0000000000c2', 'done-c@example.test'),    -- finished E5
   ('00000000-0000-0000-0000-0000000000c3', 'blocker-c@example.test'); -- finished E5, blocks c2
+update public.profiles set onboarded_at=now() where onboarded_at is null;
 
 insert into public.shows (id, slug, title, source)
 values ('10000000-0000-0000-0000-0000000000c0', 'comments-show', 'Comments Show', 'test fixture');

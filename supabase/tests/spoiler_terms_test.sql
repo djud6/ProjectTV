@@ -5,6 +5,7 @@ select no_plan();
 insert into auth.users(id,email) values
  ('a4000000-0000-4000-8000-000000000001','a4-user@example.test'),
  ('a4000000-0000-4000-8000-000000000002','a4-mod@example.test');
+update public.profiles set onboarded_at=now() where onboarded_at is null;
 update public.profiles set role='moderator' where id='a4000000-0000-4000-8000-000000000002';
 insert into public.shows(id,slug,title,source) values('a4000000-0000-4000-8000-000000000010','a4-fixture','Fixture','test');
 

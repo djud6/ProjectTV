@@ -13,9 +13,9 @@ What's needed, why, and what you're blocked on (if anything).
 
 ## Open
 
-### [open] A→A Age gate can be bypassed outside page middleware (2026-12-18)
+### [closed] A→A Age gate can be bypassed outside page middleware (2026-12-18)
 Codex review of `a/spoiler-terms`: age verification is performed during onboarding, after Supabase creates an authenticated account. Middleware exempts `/api` and only redirects page requests; `age_confirmed_at` and `onboarded_at` are not checked in database RLS or RPC authorization. Confirmed by an isolated pgTAP reproduction against commit 75f9825: an authenticated user with null age_confirmed_at and onboarded_at successfully inserted viewer_progress and a pending comment directly. The application API routes are also exempt from onboarding middleware. The app should enforce the age gate at the authorization boundary for all relevant read/write and RPC paths, while allowing the onboarding actions needed to complete it. Add direct JWT/API and RPC regression cases. Teen privacy defaults are also not implemented: profiles currently default to public and date of birth is discarded, so the app cannot apply or retain age-dependent defaults.
-**Tech lead (2026-12-18):** accepted for the invite-only beta (decisions.md); must be enforced in the database (restricted-until-onboarded on every write path) **before public launch**.
+**Fixed (2026-12-18):** enforced in the database by `20261218110000_a_restricted_until_onboarded.sql`: `is_suspended()` also covers not-yet-onboarded accounts, and a BEFORE INSERT trigger on every user-content table refuses restricted writers (including inside definer RPCs).
 
 ## Done
 

@@ -59,6 +59,18 @@ psql -X --dbname="$TARGET_DB" --single-transaction --set ON_ERROR_STOP=on \
 ```
 
 The restore session suppresses triggers during data loading to avoid duplicate profile creation.
+
+**Lessons from the first drill (2026-12-18, local):**
+- Restoring `data.sql` onto a database built from migrations fails on duplicate keys, because
+  migrations seed `public.moderation_targets` and `storage.buckets`. In the same transaction, before
+  loading data, run `truncate public.moderation_targets, storage.buckets cascade;`.
+- Restore a data dump onto the **same migration version** it was taken from, then apply newer
+  migrations. Restoring an older dump onto a newer schema silently drops rows that newer migrations
+  seeded (the drill lost the `creator_page` registry row this way).
+- On Windows Git Bash, set `MSYS_NO_PATHCONV=1` before `docker exec ... psql -f /tmp/...`, or the
+  path is rewritten and psql loads nothing without failing loudly. Always compare row counts.
+- Result: row counts for profiles, auth users, events, episodes and progress matched; no orphaned
+  profiles; RLS policies intact. A staging run is still required.
 Use a privileged restore account on the isolated target. Verify foreign keys and profile links
 afterward. Stop on errors and retry on a fresh target after resolving the cause. Check migration
 history separately before applying future migrations. Re-enable required Realtime publications

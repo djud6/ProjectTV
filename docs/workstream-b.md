@@ -62,9 +62,13 @@ B1 validation: `npm run check` covers schemas and pure helpers. The pgTAP suite 
       room; each writes `audit_events`
 - [x] Per-user chat rate limit; message length cap; `<ReportButton targetType="chat_message">` ⇠ A5
 - [x] Graceful reconnect UI; "room ended" state then `<ProgressPrompt>` ⇠ A2
-- [ ] Load test: script N simulated clients in one room (N = 50 per room, up to 10 rooms; decisions.md 2026-12-18), measure delivery
+- [x] Load test: script N simulated clients in one room (N = 50 per room, up to 10 rooms; decisions.md 2026-12-18), measure delivery
       latency and failures; record results in decisions.md
       See [load-test instructions](load-test.md) for scripts/load-test-room.mjs. Founder-sized run pending.
+      Result (2026-12-18, local, `scripts/load-test-room.mjs`, N=50, 60 s at 1 msg/s): 3000/3000
+      deliveries, 0 lost, p50 293 ms / p95 551 ms / p99 813 ms, no errors. The run found that room
+      presence never authorized (Realtime needs broadcast read for private channels); fixed in
+      `20261218102000_b_room_presence_join.sql`. Repeat on staging before public launch.
 - **Accept:** two+ clients exchange messages reliably; a participant behind the room position never
   receives later messages.
 

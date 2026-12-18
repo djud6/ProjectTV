@@ -7,6 +7,7 @@ insert into auth.users(id,email) values
  ('a1000000-0000-4000-8000-000000000001','a1-owner@example.test'),
  ('a1000000-0000-4000-8000-000000000002','a1-viewer@example.test'),
  ('a1000000-0000-4000-8000-000000000003','a1-follower@example.test');
+update public.profiles set onboarded_at=now() where onboarded_at is null;
 insert into public.shows(id,slug,title,source) values('a1000000-0000-4000-8000-000000000010','a1-fixture','Fixture','test');
 insert into public.favourite_shows(user_id,show_id) values('a1000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000010');
 

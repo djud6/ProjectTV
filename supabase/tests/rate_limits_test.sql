@@ -3,6 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
 insert into auth.users(id,email) values ('a7100000-0000-4000-8000-000000000001','a71@example.test');
+update public.profiles set onboarded_at=now() where onboarded_at is null;
 insert into public.shows(id,slug,title,source) values('a7100000-0000-4000-8000-000000000010','a71-fixture','Fixture','test');
 insert into public.seasons(id,show_id,season_number) values('a7100000-0000-4000-8000-000000000012','a7100000-0000-4000-8000-000000000010',1);
 insert into public.episodes(id,show_id,season_id,episode_order,display_code) values('a7100000-0000-4000-8000-000000000013','a7100000-0000-4000-8000-000000000010','a7100000-0000-4000-8000-000000000012',1,'S1E1');

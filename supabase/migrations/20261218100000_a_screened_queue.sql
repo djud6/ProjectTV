@@ -1,8 +1,6 @@
--- Keep user_id as the creator upsert key and expose the registry's standard id.
-alter table public.creator_pages
-  add column id uuid generated always as (user_id) stored,
-  drop constraint creator_pages_spoiler_episode_check,
-  add check (spoiler_episode >= 0);
+-- Keep user_id as the creator upsert key and expose the registry's standard id. Creator branding
+-- stays show-level (spoiler_episode = 0): moderators publish or remove it, they don't reclassify it.
+alter table public.creator_pages add column id uuid generated always as (user_id) stored;
 select public.register_moderation_target('creator_page','creator_pages','user_id');
 
 create or replace function public.moderation_preview(p_type text,p_id uuid) returns jsonb

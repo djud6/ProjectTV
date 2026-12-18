@@ -43,7 +43,7 @@ a decision, strike it through and add the new one; don't delete history.
 | 2026-12-18 | Tech lead: **Google** is the only social sign-in for the beta (`NEXT_PUBLIC_AUTH_PROVIDERS=google`), alongside email. Needs the founder's Google OAuth client. | Covers most invitees with one provider to configure and support. |
 | 2026-12-18 | Tech lead: the beta catalog is **hand-entered** through `/admin/catalog`; no TMDB/TVmaze import. | A handful of reality shows; avoids API licence/attribution work before it's needed. |
 | 2026-12-18 | Tech lead: profile avatars are not screened (images can't be checked by the rule-based screener). Accepted for the invite-only beta: profiles are reportable and moderators can remove them. | Revisit (image moderation or avatar review) before public launch. |
-| 2026-12-18 | Tech lead: age gate is enforced in onboarding, server-written profile columns and middleware (pages and Server Actions). Direct Supabase API writes by a not-yet-onboarded account are a known gap for the invite-only beta. | Enforcing it in the database means touching every write policy and RPC; tracked as a pre-public-launch item in handoffs. |
+| 2026-12-18 | Tech lead: age gate is enforced in onboarding, server-written profile columns and middleware (pages and Server Actions). ~~Direct API writes are a known gap.~~ Closed the same day in the database: not-yet-onboarded accounts are restricted like suspended ones (`20261218110000`). | Triggers enforce it inside definer RPCs too, without rewriting them. |
 
 ## Design notes
 

@@ -13,6 +13,7 @@ $$;
 
 insert into auth.users(id,email)
 select pg_temp.f(n),'leak-suite-'||n||'@example.test' from generate_series(1,5) n;
+update public.profiles set onboarded_at=now() where onboarded_at is null;
 update public.profiles set role='creator',is_private=false where id=pg_temp.f(4);
 update public.profiles set role='moderator' where id=pg_temp.f(5);
 insert into public.shows(id,slug,title,source)

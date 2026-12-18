@@ -5,6 +5,7 @@ select no_plan();
 insert into auth.users(id,email) values
  ('a7200000-0000-4000-8000-000000000001','a72-1@example.test'),
  ('a7200000-0000-4000-8000-000000000002','a72-2@example.test');
+update public.profiles set onboarded_at=now() where onboarded_at is null;
 insert into public.shows(id,slug,title,source) values('a7200000-0000-4000-8000-000000000010','a72-fixture','Fixture','test');
 insert into public.viewer_progress(user_id,show_id,episode_order,episode_completed)
 values('a7200000-0000-4000-8000-000000000002','a7200000-0000-4000-8000-000000000010',5,true);
