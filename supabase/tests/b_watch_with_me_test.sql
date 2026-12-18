@@ -10,7 +10,8 @@ from generate_series(3,5) as n;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
-select is_empty($$select id from public.watch_with_me$$,'mid-E3 viewer cannot see E4 yet or retrieve earlier parties');
+select results_eq($$select id from public.watch_with_me$$,
+ $$values ('b5300000-0000-0000-0000-000000000003'::uuid)$$,'mid-E3 viewer gets the E3 party only: not E4 yet, no earlier parties');
 reset role;
 update public.viewer_progress set episode_completed=true where user_id=auth.uid();
 set local role authenticated;
