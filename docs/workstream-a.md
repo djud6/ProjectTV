@@ -111,5 +111,5 @@ A5 integration: content tables are registered with `public.register_moderation_t
       founder; you build the pages)
 - [x] `analytics_events` + `track()` (contract §9)
 - [ ] Backup/restore drill on the staging project; written incident checklist
-- [ ] Security pass: authz on every Server Action, no service-role key in client bundles, input
+- [x] Security pass: authz on every Server Action, no service-role key in client bundles, input
       validation, CSP basics

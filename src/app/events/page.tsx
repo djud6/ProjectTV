@@ -9,6 +9,10 @@ export const metadata = { title: "Events | SceneTalk" };
 export default async function Events({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
  const { show } = await searchParams; const db = await createClient();
  const { data: { user } } = await db.auth.getUser();
+ // Events are only granted to signed-in users (each needs a progress check), so don't query as anon.
+ if (!user) return <section className="grid gap-4"><h1 className="text-2xl font-bold">Upcoming events</h1>
+  <p>Sign in and set your progress to see watch parties that are safe for where you are in a show.</p>
+  <Link className="underline" href="/sign-in?next=/events">Sign in</Link></section>;
  let query = db.from("events").select(eventColumns).eq("visibility", "public")
   .eq("status", "published").eq("spoiler_mode", "first_watch")
   .gte("starts_at", new Date().toISOString()).order("starts_at").limit(100);

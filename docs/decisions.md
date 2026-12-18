@@ -29,6 +29,7 @@ a decision, strike it through and add the new one; don't delete history.
 | 2026-12-17 (Workstream B) | Store one follow per directed pair. Private requests start pending, only the recipient can accept, and decline or cancellation deletes the row. Blocking deletes both directions. | Only accepted follows grant access or populate feeds. Unblocking never restores past access. |
 | 2026-12-17 (Workstream B) | On host deletion, cancel upcoming parties and end any still-open rooms whose start time has passed. Preserve ended and cancelled events. | Only terminal events can have a null host, so room actions always require an identifiable host. |
 | 2026-12-17 (Workstream B) | Store IDs and spoiler boundaries for in-app alerts. Tie reminder opt-ins to RSVPs and recheck published targets on delivery and read. | Removing an RSVP cancels its reminder. Progress rollback, blocks and moderation can hide previously delivered alerts. |
+| 2026-12-17 | A7 security pass: `scenelock_can_view` is no longer executable by `anon`/`authenticated`; clients use `scenelock_visible`, now SECURITY DEFINER (answers for `auth.uid()` only). The rule and the SceneLock suite are unchanged. **Needs B's review** (shared SceneLock function). Security headers + basic CSP in `next.config.ts`. | The open function let anyone binary-search another user's viewing progress. Follow-ups: `is_blocked_between(a,b)` and `is_suspended(uid)` are still callable for arbitrary users (reveal block/suspension status); tightening them needs every policy call site checked. |
 
 ## Design notes
 

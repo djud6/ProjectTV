@@ -53,6 +53,8 @@ screening stays `pending` or `quarantined`.
 - TS: `canView(progress, boundary)` in `src/lib/scenelock/visibility.ts`.
 - **For B:** to check a list of users server-side (e.g. notification fan-out), load their
   `viewer_progress` rows with the service client and call `canView` for each.
+- `scenelock_can_view(viewer, …)` is executable only by the service role and SECURITY DEFINER
+  functions (2026-12-17). In RLS and client RPCs use `scenelock_visible(…)`, which checks the caller.
 
 ## 3. Progress (A owns) — ready (not yet run against a live DB)
 
