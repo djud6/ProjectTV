@@ -24,9 +24,12 @@ export async function deleteAccount(_: DeleteAccountState, form: FormData): Prom
   // Storage objects first: a user who still owns files can't be deleted, and the files are public.
   const admin = createServiceClient();
   const avatars = admin.storage.from("avatars");
-  const { data: files, error: listError } = await avatars.list(user.id, { limit: 1000 });
-  if (listError) return { error: "Could not delete your account. Try again or contact support." };
-  if (files.length) {
+  // Uploads are flat ("<uid>/<file>", enforced by storage policy). Remove a page at a time and
+  // list again until the folder is empty.
+  for (;;) {
+    const { data: files, error: listError } = await avatars.list(user.id, { limit: 1000 });
+    if (listError) return { error: "Could not delete your account. Try again or contact support." };
+    if (!files.length) break;
     const { error: removeError } = await avatars.remove(files.map((f) => `${user.id}/${f.name}`));
     if (removeError) return { error: "Could not delete your account. Try again or contact support." };
   }
