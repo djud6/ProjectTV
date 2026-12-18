@@ -105,10 +105,11 @@ A5 integration: content tables are registered with `public.register_moderation_t
 - [ ] **Cross-surface leak suite:** for each surface in architecture.md's enforcement table, a test
       where a viewer behind the boundary tries API, direct link, search, notification and realtime.
       B writes the cases for B's surfaces; A owns the suite and the CI job.
-- [ ] Rate limits and basic anti-spam on signup/post/report
+- [x] Rate limits and basic anti-spam on signup/post/report (comments 10/min + 60/hour, reports ~10/hour,
+      sign-up honeypot; sign-up/sign-in request limits are Supabase Auth settings: set them in the dashboard)
 - [ ] Legal/policy pages: Terms, Privacy, Community Guidelines, report contact (text from the
       founder; you build the pages)
-- [ ] `analytics_events` + `track()` (contract §9)
+- [x] `analytics_events` + `track()` (contract §9)
 - [ ] Backup/restore drill on the staging project; written incident checklist
 - [ ] Security pass: authz on every Server Action, no service-role key in client bundles, input
       validation, CSP basics

@@ -16,6 +16,11 @@ export function AuthForm({ action, submitLabel, next, passwordAutoComplete }: Pr
   return (
     <form action={formAction} className="space-y-4">
       {next && <input type="hidden" name="next" value={next} />}
+      {/* Spam trap: hidden from people and assistive tech, but naive bots fill every field. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor="website">Website</label>
+        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
       <div className="space-y-1">
         <label htmlFor="email" className="block text-sm font-medium">
           Email

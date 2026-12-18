@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { track } from "@/lib/analytics/track";
 import { createClient } from "@/lib/supabase/server";
 import { progressInput, type SetProgressInput, type SetProgressResult } from "./schema";
 
@@ -49,6 +50,7 @@ export async function setProgress(input: SetProgressInput): Promise<SetProgressR
     updated_at: new Date().toISOString(),
   });
   if (error) return { ok: false, error: "failed" };
+  await track("progress_set", { showId: p.showId, episode: p.episode, completed: p.episodeCompleted });
 
   // Moving back can lock content that cached pages already show, so drop every cached page.
   revalidatePath("/", "layout");

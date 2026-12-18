@@ -172,11 +172,12 @@ Creator branding uses episode zero and a catalog show for the required SceneLock
   [Header](../src/components/shell/Header.tsx) uses the server client's `auth.getUser()`.
   See docs/handoffs.md for props. A may migrate its plain Tailwind as convenient.
 
-## 9. Analytics (A owns helper; each instruments own features) — ready (DB verification pending)
+## 9. Analytics (A owns helper; each instruments own features) — implemented
 
 - A creates `analytics_events` (no PII beyond user id) and `track(name, props)`.
 - Code: [src/lib/analytics/track.ts](../src/lib/analytics/track.ts) (server-only, typed event names).
-  It is a no-op until A7 adds the table, so B can instrument now.
+  It writes to `analytics_events` with the service client (user id from the session; no API
+  reads or writes). Props are for ids/enums: strings over 64 chars and odd keys are dropped.
 - Event names: `signup`, `progress_set`, `comment_created`, `report_created` (A) and
   `event_created`, `rsvp`, `room_joined`, `chat_sent`, `poll_voted`, `follow` (B).
 

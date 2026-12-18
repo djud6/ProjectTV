@@ -29,6 +29,8 @@ export async function signIn(_prev: AuthFormState, form: FormData): Promise<Auth
 export async function signUp(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {
   const parsed = credentials.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return { error: "Enter a valid email and a password of 8–72 characters." };
+  // Honeypot filled: answer like a real sign-up so the bot learns nothing, but create no account.
+  if (form.get("website")) return { message: "Check your email for a link to finish signing up." };
 
   const supabase = await createClient();
   const next = safeNext(form.get("next")?.toString());

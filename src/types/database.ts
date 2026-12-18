@@ -34,6 +34,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      analytics_events: {
+        Row: {
+          created_at: string
+          id: number
+          name: string
+          props: Json
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          name: string
+          props?: Json
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          name?: string
+          props?: Json
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "analytics_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_events: {
         Row: {
           action: string
@@ -1538,10 +1570,6 @@ export type Database = {
       poll_scope_access: {
         Args: { p_event: string }
         Returns: boolean
-      }
-      poll_text_status: {
-        Args: { p_text: string }
-        Returns: Database["public"]["Enums"]["content_status"]
       }
       profile_activity_visible: {
         Args: { p_user: string }
