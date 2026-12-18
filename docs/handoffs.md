@@ -13,6 +13,14 @@ What's needed, why, and what you're blocked on (if anything).
 
 ## Open
 
+### [open] A→B Account deletion fails while `events.host_id` has no ON DELETE (2026-12-17)
+`deleteAccount` (A1, contract §6) deletes the auth user, cascading to `profiles`. `events.host_id`
+references `profiles` without `on delete`, so deleting anyone who ever hosted an event fails. Please
+add a B migration: a `before delete on public.profiles` trigger (or FK change) that cancels the
+user's upcoming hosted events and lets past ones survive (e.g. make `host_id` nullable,
+`on delete set null`), and blanks or deletes their `chat_messages`/poll text if the privacy policy
+needs it. Add follows/creator_pages to the export list in `src/app/api/account/export/route.ts`.
+
 ### [open] A→B Switch poll screening to A's screener (2026-12-02)
 `screenPollText` (TS) and `poll_text_status` (SQL) still publish only an exact generic allowlist and
 quarantine everything else. Events now use the comments pattern (insert `pending`, screen with

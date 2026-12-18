@@ -119,12 +119,27 @@ SceneLock for reviewers. No service-role content is sent through public surfaces
 `<AppealForm targetType targetId />` is ready for removed-content author views; the RPC checks
 ownership and removal, allows one lifetime appeal per target, and the console includes appeals.
 
-## 6. Profiles, roles and creator approval (A owns) — ready (schema) / planned (UI)
+## 6. Profiles, roles and creator approval (A owns) — ready
 
 - B reads `profiles.role`. Only `creator`/`moderator`/`admin` can host public events.
 - Creators are approved manually during the beta. A's admin page sets `role = 'creator'`.
 - B owns the public creator page (`/c/[username]`) and its branding fields. B adds those columns to
   a separate `creator_pages` table rather than to `profiles`.
+- Profile page `/u/[username]` and `/settings` (A). `display_name`, `bio` and `avatar_url` are no
+  longer directly updatable by users: the settings action screens text for spoilers and writes via
+  the service client. `avatar_url` is a storage path in the public `avatars` bucket
+  (`<user id>/<file>.png|jpg|webp`); render it with `avatarUrl()` from
+  `src/features/accounts/avatar.ts`, and `<Avatar name src>` accepts the result.
+- `public.profile_activity_visible(user)` says whether the viewer may see a profile's activity
+  (owner, moderator, or not blocked and either public or an accepted follower via B's
+  `public.is_following`). Use it before listing a user's activity anywhere.
+- **Account deletion:** `deleteAccount` calls `public.prepare_account_deletion(user)` (service role:
+  blanks the user's comments, writes an audit row), removes the avatar, then deletes the auth user,
+  which cascades to `profiles`. Every FK to `profiles` must therefore be `on delete cascade` or
+  `set null`; B's tables needing extra cleanup (hosted events, chat text) handle it in their own
+  `before delete on public.profiles` trigger. `/api/account/export` returns the user's own rows
+  through the RLS client; add new user-owned tables to its list in
+  `src/app/api/account/export/route.ts`.
 
 ## 7. Notifications (B owns) — interface ready (no-op stub); delivery planned
 

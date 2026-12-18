@@ -21,7 +21,7 @@ function database({ signedIn = true, progressError = false, usernameError = fals
   mocks.setProgress.mockResolvedValue({ ok: !progressError });
   return { update, from };
 }
-const input = { username: "viewer", confirmed: true, shows: [{ showId: "11111111-1111-4111-8111-111111111111", editionId: null, episode: 0 }] };
+const input = { username: "viewer", birthDate: "1990-05-01", confirmed: true, shows: [{ showId: "11111111-1111-4111-8111-111111111111", editionId: null, episode: 0 }] };
 describe("completeOnboarding", () => {
   beforeEach(() => vi.clearAllMocks());
   it("refuses unconfirmed requests before accessing the database", async () => {

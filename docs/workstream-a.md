@@ -31,10 +31,10 @@ is done when its acceptance check passes and has a test (pgTAP for RLS/SQL, vite
       buttons appear once a provider is chosen (decisions.md) and set in `NEXT_PUBLIC_AUTH_PROVIDERS`.
 - [x] Onboarding: pick username (replace placeholder), choose favourite shows, set progress per show
       (default "not started"); set `onboarded_at`
-- [ ] Profile page `/u/[username]` and edit settings (display name, avatar upload to Storage, bio,
+- [x] Profile page `/u/[username]` and edit settings (display name, avatar upload to Storage, bio,
       private toggle). Private profiles hide activity from non-followers.
-- [ ] Minimum age gate at signup (age decided by founder; see decisions.md)
-- [ ] Account deletion: delete auth user → cascade/anonymize per the privacy policy; export own data
+- [x] Minimum age gate at signup (age decided by founder; see decisions.md)
+- [x] Account deletion: delete auth user → cascade/anonymize per the privacy policy; export own data
       as JSON
 - **Accept:** a new user can go from signup to a show page with progress set, on a phone-width
   screen.

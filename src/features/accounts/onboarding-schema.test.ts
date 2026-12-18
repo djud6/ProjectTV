@@ -1,23 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { onboardingInput } from "./onboarding-schema";
+import { ageOn, minimumAge, onboardingInput } from "./onboarding-schema";
 
 const showId = "11111111-1111-4111-8111-111111111111";
 describe("onboarding validation", () => {
   it("allows skipping favourites with explicit confirmation", () => {
-    expect(onboardingInput.safeParse({ username: "viewer_1", shows: [], confirmed: true }).success).toBe(true);
+    expect(onboardingInput.safeParse({ username: "viewer_1", shows: [], birthDate: "1990-05-01", confirmed: true }).success).toBe(true);
   });
   it("requires explicit confirmation", () => {
-    expect(onboardingInput.safeParse({ username: "viewer_1", shows: [], confirmed: false }).success).toBe(false);
+    expect(onboardingInput.safeParse({ username: "viewer_1", shows: [], birthDate: "1990-05-01", confirmed: false }).success).toBe(false);
   });
   it.each(["ab", "spoiler/name", "user_1234567890123456789012345"])("rejects invalid or placeholder username %s", (username) => {
-    expect(onboardingInput.safeParse({ username, shows: [], confirmed: true }).success).toBe(false);
+    expect(onboardingInput.safeParse({ username, shows: [], birthDate: "1990-05-01", confirmed: true }).success).toBe(false);
   });
   it("normalises not-started progress", () => {
-    const result = onboardingInput.parse({ username: "viewer", confirmed: true, shows: [{ showId, editionId: null, episode: 0, positionSeconds: 500, episodeCompleted: true }] });
+    const result = onboardingInput.parse({ username: "viewer", birthDate: "1990-05-01", confirmed: true, shows: [{ showId, editionId: null, episode: 0, positionSeconds: 500, episodeCompleted: true }] });
     expect(result.shows[0]).toMatchObject({ positionSeconds: 0, episodeCompleted: false });
   });
   it("rejects duplicate shows", () => {
     const show = { showId, editionId: null, episode: 1 };
-    expect(onboardingInput.safeParse({ username: "viewer", confirmed: true, shows: [show, show] }).success).toBe(false);
+    expect(onboardingInput.safeParse({ username: "viewer", birthDate: "1990-05-01", confirmed: true, shows: [show, show] }).success).toBe(false);
+  });
+  it("refuses users under the minimum age and malformed dates", () => {
+    const young = new Date();
+    young.setUTCFullYear(young.getUTCFullYear() - minimumAge + 1);
+    const birthDate = young.toISOString().slice(0, 10);
+    expect(onboardingInput.safeParse({ username: "viewer", shows: [], birthDate, confirmed: true }).success).toBe(false);
+    expect(onboardingInput.safeParse({ username: "viewer", shows: [], birthDate: "1990-13-45", confirmed: true }).success).toBe(false);
+  });
+});
+
+describe("ageOn", () => {
+  it("counts a birthday only once it has happened", () => {
+    expect(ageOn("2010-06-15", new Date("2023-06-14T12:00:00Z"))).toBe(12);
+    expect(ageOn("2010-06-15", new Date("2023-06-15T00:00:00Z"))).toBe(13);
   });
 });

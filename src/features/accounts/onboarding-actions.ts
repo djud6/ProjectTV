@@ -37,6 +37,7 @@ export async function completeOnboarding(input: OnboardingInput): Promise<Onboar
   }
   const { error } = await db.from("profiles").update({
     username: parsed.data.username,
+    age_confirmed_at: new Date().toISOString(),
     onboarded_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   }).eq("id", user.id);
